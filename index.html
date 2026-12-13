@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xgo AI Security Bot v2.1 — Demo</title>
+<title>Xgo AI Security Bot v10.0 — Demo</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#000;color:#00e676;line-height:1.5;background-image:linear-gradient(rgba(0,255,65,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.05) 1px,transparent 1px);background-size:32px 32px}
-  header{background:rgba(0,10,2,.92);border-bottom:2px solid #00ff41;padding:10px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-  #matrix-rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.18;z-index:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#05080d;color:#d7e5d9;line-height:1.5;background-image:linear-gradient(rgba(61,220,151,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(61,220,151,.04) 1px,transparent 1px);background-size:32px 32px}
+  header.site-header{background:rgba(5,12,10,.96);border-bottom:2px solid #3ddc97;padding:10px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+  #matrix-rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.14;z-index:0;display:none}
+  #matrix-rain.on{display:block}
   main,footer{position:relative;z-index:1}
   .live-badge{display:inline-flex;align-items:center;gap:7px;background:#00330f;color:#00ff41;border:1px solid #00ff41;border-radius:4px;padding:5px 12px;font-size:13px;font-weight:700;letter-spacing:2px}
   .live-badge .dot{width:9px;height:9px;border-radius:50%;background:#00ff41;box-shadow:0 0 8px #00ff41}
@@ -17,26 +19,43 @@
   #live-clock{font-variant-numeric:tabular-nums;color:#00ff41;font-weight:700;letter-spacing:1px}
   .threat{font-weight:800;letter-spacing:2px;padding:5px 12px;border-radius:4px;border:1px solid #00ff41}
   .threat.low{color:#00ff41}.threat.guarded{color:#aaff00}.threat.elevated{color:#ffcf5c;border-color:#ffcf5c}.threat.high{color:#ff9a3d;border-color:#ff9a3d}.threat.critical{color:#ff6b6b;border-color:#ff6b6b}
-  h1,h2{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-transform:uppercase;color:#00ff41}
-  .card,.panel,.log-panel{background:rgba(0,20,4,.82);border:1px solid #00a82b;border-radius:6px;box-shadow:0 0 0 1px rgba(0,255,65,.12),0 8px 24px rgba(0,0,0,.6)}
-  .card b,.score{color:#00ff41}
+  h1,h2,h3{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-transform:uppercase;color:#3ddc97}
+  .card,.panel,.log-panel{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:6px;box-shadow:0 0 0 1px rgba(61,220,151,.12),0 8px 24px rgba(0,0,0,.6)}
+  .card b,.score{color:#3ddc97}
   .bottom-nav{display:none}
-  @media (max-width:768px){.bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(0,10,2,.96);border-top:2px solid #00ff41;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around} .bottom-nav button{background:none;border:1px solid #00a82b;color:#00ff41;border-radius:6px;padding:10px 6px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;min-height:44px;flex:1} body{padding-bottom:64px}}
-  @media (min-width:1024px){main{max-width:1440px} .command-centre{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:start} .command-centre .panel{margin-top:0!important} .cards{grid-template-columns:repeat(4,1fr)}}
-  .brand{font-size:21px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  @media (max-width:768px){
+    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(5,12,10,.97);border-top:2px solid #3ddc97;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
+    .bottom-nav button{background:none;border:1px solid #1f6b43;color:#3ddc97;border-radius:6px;padding:10px 6px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;min-height:44px;flex:1}
+    body{padding-bottom:64px}
+    .site-nav{order:3;width:100%;overflow-x:auto;white-space:nowrap}
+  }
+  @media (min-width:1024px){main{max-width:1440px} .command-centre{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:start} .command-centre .panel{margin-top:0!important} .cards{grid-template-columns:repeat(4,1fr)} .domain-grid{grid-template-columns:repeat(5,1fr)} .tech-grid{grid-template-columns:repeat(3,1fr)}}
+  .brand{font-size:21px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px;color:#e8f5ec;text-decoration:none}
   .brand span{color:#3ddc97}
+  .site-nav{display:flex;gap:4px;flex-wrap:wrap}
+  .site-nav a{color:#cfe8d8;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:8px 10px;border-radius:6px}
+  .site-nav a:hover,.site-nav a:focus-visible{background:#123f2a;color:#fff}
   .demo-badge{background:#7a5b00;color:#ffe08a;border:1px solid #a8871f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
   .status-pill{display:inline-flex;align-items:center;gap:7px;background:#123f2a;color:#7fe0a8;border:1px solid #1f6b43;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
   .status-dot{width:9px;height:9px;border-radius:50%;background:#3ddc97;display:inline-block}
   main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
-  h1{font-size:30px;margin:6px 0;text-align:center}
-  .sub{text-align:center;color:#aebccb;max-width:720px;margin:0 auto 18px}
+  section.page-section{margin-bottom:28px;scroll-margin-top:90px}
+  section.page-section>h2{font-size:22px;margin:0 0 4px}
+  section.page-section>.section-lead{color:#aebccb;margin:0 0 16px;max-width:760px}
+  /* Hero — original SVG network mesh, no copied imagery */
+  .hero{position:relative;overflow:hidden;border:1px solid #1f6b43;border-radius:12px;background:#071009;padding:56px 28px 48px;text-align:center;margin-bottom:28px}
+  .hero svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+  .hero-inner{position:relative;z-index:1}
+  .hero h1{font-size:34px;margin:8px 0;color:#e8f5ec;letter-spacing:4px}
+  .hero .hero-sub{color:#aebccb;max-width:680px;margin:0 auto 20px;font-size:16px}
+  .hero .hero-tag{display:inline-block;background:#123f2a;border:1px solid #1f6b43;color:#7fe0a8;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;letter-spacing:2px}
+  .hero .btn-row{justify-content:center}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-  .card{background:rgba(28,38,49,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 120px}
+  .card{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 120px}
   .card b{font-size:26px;display:block;font-variant-numeric:tabular-nums}
   .card span{color:#aebccb;font-size:13px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-  .panel{background:rgba(22,29,37,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.22);content-visibility:auto;contain-intrinsic-size:auto 260px}
+  .panel{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.22);content-visibility:auto;contain-intrinsic-size:auto 260px}
   .panel h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
   .panel p{margin:0 0 12px;color:#8fa1b3;font-size:13px}
   .feed{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px}
@@ -47,7 +66,7 @@
   .low{background:#123f2a;color:#7fe0a8}.med{background:#4a3200;color:#ffcf5c}.high{background:#4d1a1a;color:#ff9a9a}.blocked{background:#123f2a;color:#7fe0a8}.monitored{background:#233246;color:#9db8d2}
   .feed .src{color:#8fa1b3;font-size:12px}
   button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
   .btn{background:#2f7fd0;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:14px;min-height:44px}
   .btn.ghost{background:#2a3644;color:#e8eef4;border:1px solid #3a4a5c}
   .btn.danger{background:#4d1a1a;color:#ff9a9a;border:1px solid #6b2a2a}
@@ -74,7 +93,7 @@
   .score{font-size:44px;font-weight:800;color:#3ddc97;font-variant-numeric:tabular-nums;line-height:1}
   .score-bar{flex:1;height:12px;background:#2a3644;border-radius:999px;overflow:hidden}
   .score-bar i{display:block;height:100%;background:#3ddc97;border-radius:999px}
-  .log-panel{background:rgba(28,38,49,.72);backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .log-panel{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
   .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .log-head h2{margin:0;font-size:18px}
   .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:13px}
@@ -96,164 +115,319 @@
   .log-lines li{padding:6px 0;border-bottom:1px solid #2a3644;word-break:break-all}
   .plain-list{margin:6px 0 0;padding-left:20px;font-size:14px;color:#b9c7d6}
   .plain-list li{padding:3px 0}
+  /* Domains (Showroom) */
+  .domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .domain-card{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:16px}
+  .domain-card h3{margin:0 0 6px;font-size:16px}
+  .domain-card p{margin:0;color:#aebccb;font-size:13px}
+  .domain-card .demo-tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;letter-spacing:1px;color:#ffe08a;background:#4a3200;border:1px solid #a8871f;border-radius:999px;padding:2px 8px}
+  /* Technology cards (expandable) */
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  details.tech-card{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:14px 16px}
+  details.tech-card summary{cursor:pointer;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#3ddc97;font-size:15px;list-style:none}
+  details.tech-card summary::-webkit-details-marker{display:none}
+  details.tech-card summary::after{content:" +";color:#8fa1b3}
+  details.tech-card[open ] summary::after{content:" −"}
+  details.tech-card p{margin:10px 0 0;color:#aebccb;font-size:13px}
+  .detail-note-box{background:#1c2631;border:1px solid #2a3644;border-left:4px solid #3ddc97;border-radius:8px;padding:12px;font-size:13px;color:#b9c7d6;margin-top:12px}
+  .detail-note-box b{color:#3ddc97}
+  /* News */
+  .news-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .news-list li{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:14px 16px}
+  .news-list time{color:#8fa1b3;font-size:12px;letter-spacing:1px}
+  .news-list h3{margin:4px 0;font-size:15px}
+  .news-list p{margin:0;color:#aebccb;font-size:13px}
+  /* Contact */
+  .contact-card{background:rgba(10,22,17,.88);border:1px solid #1f6b43;border-radius:12px;padding:18px;max-width:640px}
+  .contact-card label{display:block;font-size:13px;color:#aebccb;margin:10px 0 4px}
+  .contact-card input,.contact-card textarea{width:100%;background:#1c2631;color:#e8eef4;border:1px solid #3a4a5c;border-radius:8px;padding:10px;font-size:14px;font-family:inherit}
   footer{color:#8fa1b3;font-size:12px;text-align:center;padding:18px}
-  @media (max-width:600px){main{padding:16px 12px}h1{font-size:25px}header{padding:10px 12px}}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:600px){main{padding:16px 12px}.hero{padding:40px 16px 36px}.hero h1{font-size:25px}header.site-header{padding:10px 12px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>AI SECURITY BOT</span></div>
+<header class="site-header">
+  <a class="brand" href="#top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>AI SECURITY BOT</span></a>
+  <nav class="site-nav" aria-label="Main sections">
+    <a href="#products">Products</a>
+    <a href="#services">Services</a>
+    <a href="#technology">Technology</a>
+    <a href="#news">News</a>
+    <a href="#showroom">Showroom</a>
+    <a href="#contact">Contact</a>
+  </nav>
   <span class="status-pill" id="bot-status"><span class="status-dot"></span> Bot active — defending (demo)</span>
   <span class="live-badge" id="live-badge"><span class="dot"></span> LIVE</span>
   <span id="live-clock" aria-label="Live clock">--:--:--</span>
   <span class="threat low" id="threat-level" aria-label="Live threat level">THREAT: LOW</span>
-  <button class="btn ghost" id="rain-toggle" type="button" style="min-height:36px;padding:6px 10px">Pause code rain</button>
+  <button class="btn ghost" id="rain-toggle" type="button" style="min-height:36px;padding:6px 10px">Enable code rain</button>
   <span class="demo-badge">DEMO DATA ONLY — no live network</span>
 </header>
 <canvas id="matrix-rain" aria-hidden="true"></canvas>
-<main>
-  <h1>AI Security Bot // Tactical</h1>
-  <p class="sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
-
-  <section class="cards" aria-label="Security summary">
-    <div class="card"><b id="stat-blocked">0</b><span>Attacks blocked (demo)</span></div>
-    <div class="card"><b id="stat-allowed">0</b><span>Safe requests allowed (demo)</span></div>
-    <div class="card"><b id="stat-ips">0</b><span>Demo IPs blocked</span></div>
-    <div class="card"><b id="stat-rules">5</b><span>Firewall rules active</span></div>
-  </section>
-
-  <section class="panel" aria-label="Threat score" style="margin-bottom:14px">
-    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Site safety score</h2>
-    <p>How safe your demo site looks right now, based on the checklist and blocked attacks below.</p>
-    <div class="score-wrap"><span class="score" id="score-num">82</span><div class="score-bar"><i id="score-bar" style="width:82%"></i></div><span id="score-label" class="pill low">Good</span></div>
-  </section>
-
-  <div class="grid command-centre" id="command-centre">
-    <section class="panel" aria-label="Live attack feed">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> Live attack feed</h2>
-      <p>Simulated attacks against your demo site, arriving every second (live). Nothing here is real.</p>
-      <div class="toggle-row">
-        <span><b>Auto-block</b> — bot blocks attacks automatically (demo only)</span>
-        <label class="switch"><input type="checkbox" id="autoblock" checked><span class="track"></span><span class="sr-only" style="position:absolute;left:-9999px">Auto-block</span></label>
-      </div>
-      <ul class="feed" id="attack-feed"></ul>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button class="btn" id="pause-feed" type="button">Pause feed</button>
-        <button class="btn ghost" id="clear-feed" type="button">Clear feed</button>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Blocked IPs">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg> Blocked IPs</h2>
-      <p>Demo IPs the bot has blocked. Unblocking only affects this demo list.</p>
-      <table>
-        <thead><tr><th>Demo IP</th><th>Reason</th><th>Hits</th><th></th></tr></thead>
-        <tbody id="blocked-ips"></tbody>
-      </table>
-    </section>
-  </div>
-
-  <section class="panel" id="malicious" style="margin-top:14px" aria-label="Malicious IP directory">
-    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Malicious IP directory</h2>
-    <p>Invented demo examples only — every IP below is from a reserved test range (TEST-NET-1/2/3), never a real IP. No live lookups, no real blocking. Tap a row for detail.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <input id="ip-search" type="search" placeholder="Search a demo IP, e.g. 203.0.113.45" aria-label="Search demo malicious IP" style="flex:1;min-width:220px;padding:11px 12px;border:1px solid #3a4a5c;border-radius:8px;background:#1c2631;color:#fff;font-size:15px;min-height:44px">
-      <button class="btn ghost" id="ip-search-clear" type="button">Clear</button>
-    </div>
-    <table>
-      <thead><tr><th>Demo IP</th><th>Attack type</th><th>Threat score</th><th>Country (demo)</th><th>Times blocked</th><th>Status</th></tr></thead>
-      <tbody id="malicious-body"></tbody>
-    </table>
-    <div class="detail" id="ip-detail" hidden style="margin-top:14px">
-      <h2 id="ip-detail-title" style="margin:0 0 4px;font-size:20px"></h2>
-      <p id="ip-detail-sub" style="color:#8fa1b3;font-size:13px;margin:0 0 10px"></p>
-      <dl id="ip-detail-list" style="margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px"></dl>
-      <p class="detail-note" style="margin-top:12px;color:#ffe08a;font-size:13px">Demo example only — do not block, report or act on this IP in real life.</p>
-      <button class="btn ghost" id="ip-detail-close" type="button" style="margin-top:8px">Close detail</button>
-    </div>
-    <p id="ip-no-result" hidden style="margin-top:10px">No demo IP matches that search. Try 203.0.113.45, 198.51.100.23 or 192.0.2.88.</p>
-  </section>
-
-  <div class="grid" style="margin-top:14px">
-    <section class="panel" id="rules" aria-label="Firewall rules">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Firewall rules</h2>
-      <p>Demo rules the bot enforces on your own demo site. Toggle a rule off to see the score change.</p>
-      <table>
-        <thead><tr><th>Rule</th><th>Action</th><th>Status</th></tr></thead>
-        <tbody id="rules-body"></tbody>
-      </table>
-    </section>
-
-    <section class="panel" aria-label="Security checklist">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Security checklist</h2>
-      <p>Good habits for your own site. Saved in this browser only.</p>
-      <div class="progress"><i id="check-progress" style="width:0%"></i></div>
-      <p id="check-count">0 of 6 done</p>
-      <ul class="checklist" id="checklist"></ul>
-    </section>
-  </div>
-
-  <div class="grid" style="margin-top:14px">
-    <section class="panel" aria-label="AI hardening suggestions">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg> AI hardening suggestions</h2>
-      <p>Demo AI tips — simulated suggestions, not a real AI service and not advice for a live site.</p>
-      <div class="ai-tip" id="ai-tip"></div>
-      <button class="btn ghost" id="next-tip" type="button">Next suggestion</button>
-    </section>
-
-    <section class="panel" aria-label="Incident log">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Incident log</h2>
-      <p>Timestamped record of demo incidents the bot handled.</p>
-      <ul class="feed" id="incident-log" style="max-height:220px"></ul>
-    </section>
-  </div>
-
-  <div class="grid" style="margin-top:14px">
-    <section class="panel" aria-label="Local log analysis">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Local log analysis</h2>
-      <p>Paste log lines or choose a log file from your device. Parsed entirely in this browser — nothing is uploaded, sent or stored anywhere. Large logs are parsed in chunks so the page stays smooth.</p>
-      <label for="log-input" style="display:block;font-size:13px;color:#aebccb;margin-bottom:6px">Paste log lines</label>
-      <textarea id="log-input" rows="6" placeholder="2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2"></textarea>
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" aria-label="Introduction">
+    <svg class="mesh" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#1f6b43" stroke-width="1" opacity="0.7">
+        <line x1="80" y1="60" x2="260" y2="180"/><line x1="260" y1="180" x2="480" y2="80"/><line x1="480" y1="80" x2="700" y2="200"/><line x1="700" y2="200" x2="940" y2="90"/><line x1="940" y1="90" x2="1120" y2="180"/>
+        <line x1="80" y1="60" x2="180" y2="320"/><line x1="260" y1="180" x2="180" y2="320"/><line x1="260" y1="180" x2="420" y2="340"/><line x1="480" y1="80" x2="420" y2="340"/><line x1="700" y2="200" x2="620" y2="350"/><line x1="700" y2="200" x2="940" y2="90"/><line x1="940" y1="90" x2="860" y2="330"/><line x1="1120" y1="180" x2="860" y2="330"/><line x1="420" y1="340" x2="620" y2="350"/><line x1="620" y2="350" x2="860" y2="330"/>
+        <line x1="180" y1="320" x2="420" y2="340"/><line x1="480" y1="80" x2="700" y2="200"/><line x1="80" y1="60" x2="480" y2="80"/>
+      </g>
+      <g fill="#3ddc97">
+        <circle cx="80" cy="60" r="5"/><circle cx="260" cy="180" r="6"/><circle cx="480" cy="80" r="5"/><circle cx="700" cy="200" r="6"/><circle cx="940" cy="90" r="5"/><circle cx="1120" cy="180" r="5"/>
+        <circle cx="180" cy="320" r="5"/><circle cx="420" cy="340" r="5"/><circle cx="620" cy="350" r="5"/><circle cx="860" cy="330" r="5"/>
+      </g>
+      <g fill="#00ff41" opacity="0.85">
+        <circle cx="260" cy="180" r="2.5"/><circle cx="700" cy="200" r="2.5"/><circle cx="480" cy="80" r="2.5"/>
+      </g>
+    </svg>
+    <div class="hero-inner">
+      <span class="hero-tag">XGO AI SECURITY BOT · v10.0 · DEMO</span>
+      <h1>Defensive technology for a safer future</h1>
+      <p class="hero-sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
       <div class="btn-row">
-        <button class="btn" id="analyze-log" type="button">Analyse pasted log</button>
-        <button class="btn ghost" id="log-file-btn" type="button">Choose a log file…</button>
-        <input type="file" id="log-file" accept=".log,.txt,text/plain" hidden>
-        <button class="btn ghost" id="log-sample" type="button">Load sample log</button>
-        <button class="btn ghost" id="log-clear" type="button">Clear results</button>
+        <a class="btn" href="#products" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px">See the live demo</a>
+        <a class="btn ghost" href="#technology" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px">How the technology works</a>
       </div>
-      <div class="progress" id="log-progress-wrap" hidden style="margin-top:12px"><i id="log-progress" style="width:0%"></i></div>
-      <p id="log-status" style="margin-top:8px">No log analysed yet.</p>
-      <div id="log-summary" hidden>
-        <div class="mini-stats" id="log-mini-stats"></div>
-        <h3 style="margin:4px 0 6px;font-size:15px">Patterns found</h3>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="page-section" id="products" aria-label="Products — live demo dashboard">
+    <h2>Products — live demo dashboard</h2>
+    <p class="section-lead">The Xgo AI Security Bot product, running live in your browser on invented demo data. The attack feed, stats, clock and threat level update every second.</p>
+
+    <div class="cards" aria-label="Security summary">
+      <div class="card"><b id="stat-blocked">0</b><span>Attacks blocked (demo)</span></div>
+      <div class="card"><b id="stat-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+      <div class="card"><b id="stat-ips">0</b><span>Demo IPs blocked</span></div>
+      <div class="card"><b id="stat-rules">5</b><span>Firewall rules active</span></div>
+    </div>
+
+    <section class="panel" aria-label="Threat score" style="margin-bottom:14px">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Site safety score</h2>
+      <p>How safe your demo site looks right now, based on the checklist and blocked attacks below.</p>
+      <div class="score-wrap"><span class="score" id="score-num">82</span><div class="score-bar"><i id="score-bar" style="width:82%"></i></div><span id="score-label" class="pill low">Good</span></div>
+    </section>
+
+    <div class="grid command-centre" id="command-centre">
+      <section class="panel" aria-label="Live attack feed">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> Live attack feed</h2>
+        <p>Simulated attacks against your demo site, arriving every second (live). Nothing here is real.</p>
+        <div class="toggle-row">
+          <span><b>Auto-block</b> — bot blocks attacks automatically (demo only)</span>
+          <label class="switch"><input type="checkbox" id="autoblock" checked><span class="track"></span><span class="sr-only" style="position:absolute;left:-9999px">Auto-block</span></label>
+        </div>
+        <ul class="feed" id="attack-feed"></ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="pause-feed" type="button">Pause feed</button>
+          <button class="btn ghost" id="clear-feed" type="button">Clear feed</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Blocked IPs">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg> Blocked IPs</h2>
+        <p>Demo IPs the bot has blocked. Unblocking only affects this demo list.</p>
         <table>
-          <thead><tr><th>Pattern</th><th>Count</th></tr></thead>
-          <tbody id="log-patterns"></tbody>
+          <thead><tr><th>Demo IP</th><th>Reason</th><th>Hits</th><th></th></tr></thead>
+          <tbody id="blocked-ips"></tbody>
         </table>
-        <h3 style="margin:12px 0 6px;font-size:15px">Suspicious lines (first 10)</h3>
-        <ul class="log-lines" id="log-suspicious"></ul>
+      </section>
+    </div>
+
+    <section class="panel" id="malicious" style="margin-top:14px" aria-label="Malicious IP directory">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Malicious IP directory</h2>
+      <p>Invented demo examples only — every IP below is from a reserved test range (TEST-NET-1/2/3), never a real IP. No live lookups, no real blocking. Tap a row for detail.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input id="ip-search" type="search" placeholder="Search a demo IP, e.g. 203.0.113.45" aria-label="Search demo malicious IP" style="flex:1;min-width:220px;padding:11px 12px;border:1px solid #3a4a5c;border-radius:8px;background:#1c2631;color:#fff;font-size:15px;min-height:44px">
+        <button class="btn ghost" id="ip-search-clear" type="button">Clear</button>
       </div>
+      <table>
+        <thead><tr><th>Demo IP</th><th>Attack type</th><th>Threat score</th><th>Country (demo)</th><th>Times blocked</th><th>Status</th></tr></thead>
+        <tbody id="malicious-body"></tbody>
+      </table>
+      <div class="detail" id="ip-detail" hidden style="margin-top:14px">
+        <h2 id="ip-detail-title" style="margin:0 0 4px;font-size:20px"></h2>
+        <p id="ip-detail-sub" style="color:#8fa1b3;font-size:13px;margin:0 0 10px"></p>
+        <dl id="ip-detail-list" style="margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px"></dl>
+        <p class="detail-note" style="margin-top:12px;color:#ffe08a;font-size:13px">Demo example only — do not block, report or act on this IP in real life.</p>
+        <button class="btn ghost" id="ip-detail-close" type="button" style="margin-top:8px">Close detail</button>
+      </div>
+      <p id="ip-no-result" hidden style="margin-top:10px">No demo IP matches that search. Try 203.0.113.45, 198.51.100.23 or 192.0.2.88.</p>
+    </section>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="page-section" id="services" aria-label="Services">
+    <h2>Services — what the bot does for your demo site</h2>
+    <p class="section-lead">Demo services only: firewall rules, a hardening checklist, simulated AI suggestions, an incident log, local log analysis and demo exports. Nothing here touches a live system.</p>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" id="rules" aria-label="Firewall rules">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Firewall rules</h2>
+        <p>Demo rules the bot enforces on your own demo site. Toggle a rule off to see the score change.</p>
+        <table>
+          <thead><tr><th>Rule</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody id="rules-body"></tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-label="Security checklist">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Security checklist</h2>
+        <p>Good habits for your own site. Saved in this browser only.</p>
+        <div class="progress"><i id="check-progress" style="width:0%"></i></div>
+        <p id="check-count">0 of 10 done</p>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" aria-label="AI hardening suggestions">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg> AI hardening suggestions</h2>
+        <p>Demo AI tips — simulated suggestions, not a real AI service and not advice for a live site.</p>
+        <div class="ai-tip" id="ai-tip"></div>
+        <button class="btn ghost" id="next-tip" type="button">Next suggestion</button>
+      </section>
+
+      <section class="panel" aria-label="Incident log">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Incident log</h2>
+        <p>Timestamped record of demo incidents the bot handled.</p>
+        <ul class="feed" id="incident-log" style="max-height:220px"></ul>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" aria-label="Local log analysis">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Local log analysis</h2>
+        <p>Paste log lines or choose a log file from your device. Parsed entirely in this browser — nothing is uploaded, sent or stored anywhere. Large logs are parsed in chunks so the page stays smooth.</p>
+        <label for="log-input" style="display:block;font-size:13px;color:#aebccb;margin-bottom:6px">Paste log lines</label>
+        <textarea id="log-input" rows="6" placeholder="2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2"></textarea>
+        <div class="btn-row">
+          <button class="btn" id="analyze-log" type="button">Analyse pasted log</button>
+          <button class="btn ghost" id="log-file-btn" type="button">Choose a log file…</button>
+          <input type="file" id="log-file" accept=".log,.txt,text/plain" hidden>
+          <button class="btn ghost" id="log-sample" type="button">Load sample log</button>
+          <button class="btn ghost" id="log-clear" type="button">Clear results</button>
+        </div>
+        <div class="progress" id="log-progress-wrap" hidden style="margin-top:12px"><i id="log-progress" style="width:0%"></i></div>
+        <p id="log-status" style="margin-top:8px">No log analysed yet.</p>
+        <div id="log-summary" hidden>
+          <div class="mini-stats" id="log-mini-stats"></div>
+          <h3 style="margin:4px 0 6px;font-size:15px">Patterns found</h3>
+          <table>
+            <thead><tr><th>Pattern</th><th>Count</th></tr></thead>
+            <tbody id="log-patterns"></tbody>
+          </table>
+          <h3 style="margin:12px 0 6px;font-size:15px">Suspicious lines (first 10)</h3>
+          <ul class="log-lines" id="log-suspicious"></ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Exports and incident reports">
+        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg> Exports &amp; incident reports</h2>
+        <p>Download demo records for training. Every file is labelled DEMO and contains TEST-NET demo IPs only — never use these files on a live system.</p>
+        <div class="btn-row">
+          <button class="btn" id="export-rules" type="button">Export firewall rules (.txt)</button>
+          <button class="btn" id="export-report-txt" type="button">Incident report (.txt)</button>
+          <button class="btn ghost" id="export-report-csv" type="button">Incident report (.csv)</button>
+        </div>
+        <p id="export-note" style="margin-top:10px">No file exported yet this session.</p>
+        <h3 style="margin:12px 0 4px;font-size:15px">What is in an incident report?</h3>
+        <ul class="plain-list">
+          <li>Generated timestamp and a clear DEMO label</li>
+          <li>Demo IPs involved (TEST-NET ranges only)</li>
+          <li>Attack types seen and actions taken (blocked / monitored, demo only)</li>
+          <li>Session totals: attacks blocked, safe requests allowed, rules active</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- TECHNOLOGY -->
+  <section class="page-section" id="technology" aria-label="Technology">
+    <h2>Technology — how the demo bot works</h2>
+    <p class="section-lead">Six demo technology areas behind the bot. Tap a card to expand it. Every capability below is simulated in your browser on invented demo data — none of it connects to a live system.</p>
+
+    <div class="tech-grid">
+      <details class="tech-card">
+        <summary>Artificial Intelligence</summary>
+        <p>Simulated decision-making: the demo bot weighs each simulated attack's type and severity and chooses to block or monitor it. The "AI hardening suggestions" are pre-written demo tips shown in rotation — not a real AI service, and not advice for a live site.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Machine Learning</summary>
+        <p>Simulated learning: the live threat level (LOW / GUARDED / ELEVATED / HIGH / CRITICAL) is worked out from the severity of the last 10 simulated attacks, so the demo bot's view of danger shifts as the feed changes. No model is trained, and no real traffic is analysed.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Cloud Computing</summary>
+        <p>Demo concept only: in a real deployment, logs and alerts would be collected in the cloud so a team could review them anywhere. This demo runs entirely in your browser — nothing is uploaded, sent or stored anywhere, and there are no network calls at all.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Cybersecurity</summary>
+        <p>The demo bot's core job: simulated firewall rules (block SQL injection patterns, block XSS patterns, rate-limit logins, block known demo bad IPs, log blocked requests), a blocked-IP list and a safety score that moves as rules and checklist items change. Defensive only — it attacks, scans or probes nobody.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Mobile Computing</summary>
+        <p>The same demo bot as a phone app layout: a single column with a fixed bottom nav (Feed / IPs / Rules / Log) that jumps to each section, 44px touch targets and a layout that works offline. On desktop (1024px+) it switches to a wide multi-column command-centre view.</p>
+      </details>
+      <details class="tech-card">
+        <summary>Augmented Reality</summary>
+        <p>Demo concept only: a future training view could overlay demo threat data on a scene to help learners practise spotting attacks. This version has no AR view — the idea is shown here so the technology list is complete, and nothing in this demo records or analyses the real world.</p>
+      </details>
+    </div>
+
+    <section class="panel" style="margin-top:14px" aria-label="Computer Vision">
+      <h2>Computer Vision — pattern &amp; anomaly detection on demo network data only</h2>
+      <p>In this demo, "computer vision" means looking at patterns in invented network data — for example, spotting a sudden burst of failed logins from one demo IP, or a spike of requests that does not match the usual demo rhythm — and flagging it as an anomaly in the feed.</p>
+      <div class="detail-note-box"><b>Important — what it does NOT do:</b> it does <b>not</b> identify people, it does <b>not</b> use facial recognition, it does <b>not</b> track people in photos or video, and it performs no surveillance of people. There are no cameras, photos or videos in this demo at all — only invented log lines and TEST-NET demo IP addresses.</div>
     </section>
 
-    <section class="panel" aria-label="Exports and incident reports">
-      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg> Exports &amp; incident reports</h2>
-      <p>Download demo records for training. Every file is labelled DEMO and contains TEST-NET demo IPs only — never use these files on a live system.</p>
-      <div class="btn-row">
-        <button class="btn" id="export-rules" type="button">Export firewall rules (.txt)</button>
-        <button class="btn" id="export-report-txt" type="button">Incident report (.txt)</button>
-        <button class="btn ghost" id="export-report-csv" type="button">Incident report (.csv)</button>
-      </div>
-      <p id="export-note" style="margin-top:10px">No file exported yet this session.</p>
-      <h3 style="margin:12px 0 4px;font-size:15px">What is in an incident report?</h3>
-      <ul class="plain-list">
-        <li>Generated timestamp and a clear DEMO label</li>
-        <li>Demo IPs involved (TEST-NET ranges only)</li>
-        <li>Attack types seen and actions taken (blocked / monitored, demo only)</li>
-        <li>Session totals: attacks blocked, safe requests allowed, rules active</li>
-      </ul>
+    <section class="panel" style="margin-top:14px" aria-label="Natural Language Processing">
+      <h2>Natural Language Processing — demo log-text analysis only</h2>
+      <p>The local log analysis in the Services section is the demo's language processing: it reads the words in log lines you paste or open and matches them against a small set of known patterns — failed logins, SQL injection fragments, script tags, directory traversal, port-scan mentions, malware words and error keywords — then counts the matches and shows the first 10 suspicious lines.</p>
+      <div class="detail-note-box"><b>Scope:</b> pattern-matching on log text you provide, in your browser only. It is not a real language model, it cannot understand intent, and a clean result does not mean a system is safe.</div>
     </section>
-  </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="page-section" id="news" aria-label="News">
+    <h2>News — demo updates</h2>
+    <p class="section-lead">Release notes for the demo bot. These are notes about this training tool, not real-world security news.</p>
+    <ul class="news-list">
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.0 — defence-technology redesign</h3><p>The bot gets a clean defence-technology layout: a new header with in-app sections, a network-mesh hero, demo domain cards, expandable technology cards and detail sections on computer vision and language processing. All v2.1 live features are kept, and the Matrix code rain is now an optional theme, off by default.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 2.1 — real-time feed and Matrix style</h3><p>The simulated attack feed moved to 1-second ticks with a live clock, LIVE/PAUSED badge, live stats and a live threat level, in a Matrix-style military look with phone and desktop layouts.</p></li>
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 2.0 — local log analysis and exports</h3><p>Added in-browser log analysis, firewall-rule export and demo incident reports, plus a 10-item hardening checklist and peak-performance upgrades.</p></li>
+    </ul>
+  </section>
+
+  <!-- SHOWROOM -->
+  <section class="page-section" id="showroom" aria-label="Showroom — demo domains">
+    <h2>Showroom — demo domains</h2>
+    <p class="section-lead">What the bot would monitor in each domain, if it were a real system. It is not — every domain below is a demo card describing simulated monitoring of invented data.</p>
+    <div class="domain-grid">
+      <article class="domain-card"><h3>Land</h3><p>Demo monitoring of ground-based demo networks: simulated login attempts, fake device probes and invented sensor-log anomalies on demo data only.</p><span class="demo-tag">DEMO ONLY</span></article>
+      <article class="domain-card"><h3>Maritime</h3><p>Demo monitoring of ship-side demo networks: simulated port-scan patterns and invented vessel-log entries, all from TEST-NET demo ranges.</p><span class="demo-tag">DEMO ONLY</span></article>
+      <article class="domain-card"><h3>Air</h3><p>Demo monitoring of air-side demo networks: simulated brute-force logins and invented flight-system log patterns, demo data only.</p><span class="demo-tag">DEMO ONLY</span></article>
+      <article class="domain-card"><h3>Joint &amp; multi-domain</h3><p>Demo view of all domains together: the live threat level and safety score combine simulated signals from land, maritime and air demo feeds into one dashboard.</p><span class="demo-tag">DEMO ONLY</span></article>
+      <article class="domain-card"><h3>Interoperability</h3><p>Demo exports in plain text and CSV so the invented demo records can be shared between training tools — labelled DEMO, TEST-NET IPs only, never used on a live system.</p><span class="demo-tag">DEMO ONLY</span></article>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="page-section" id="contact" aria-label="Contact">
+    <h2>Contact — demo enquiry</h2>
+    <p class="section-lead">This is a demo page, not a real company. There is no real contact channel, team or support desk behind it — the form below is a demo only and sends nothing anywhere.</p>
+    <div class="contact-card">
+      <form id="contact-form">
+        <label for="contact-name">Your name</label>
+        <input id="contact-name" type="text" autocomplete="name" placeholder="Demo name">
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" rows="4" placeholder="Demo message — nothing is sent anywhere"></textarea>
+        <div class="btn-row"><button class="btn" type="submit">Send demo enquiry</button></div>
+        <p id="contact-note" style="margin-top:10px;color:#8fa1b3;font-size:13px">Demo only — this form does not send, store or share anything.</p>
+      </form>
+    </div>
+  </section>
 
   <section class="log-panel" id="log" aria-label="Demo log">
     <div class="log-head"><h2>Demo log · simulated entries only</h2><button class="btn ghost" id="clear-log" type="button">Clear log</button></div>
@@ -263,7 +437,7 @@
   <nav class="bottom-nav" aria-label="Bot sections"><button type="button" data-goto="command-centre">FEED</button><button type="button" data-goto="malicious">IPS</button><button type="button" data-goto="rules">RULES</button><button type="button" data-goto="log">LOG</button></nav>
   <div class="note"><b>Defensive only.</b> This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, it blocks nothing real, and it sends nothing anywhere. All attacks, IPs, scores and suggestions on this page are invented demo data.</div>
 </main>
-<footer>Xgo AI Security Bot v2.1 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
+<footer>Xgo AI Security Bot v10.0 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
 <script>
 (function(){
   "use strict";
@@ -446,7 +620,7 @@
   function exportRules(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot — DEMO firewall rules export",
+      "Xgo AI Security Bot v10.0 — DEMO firewall rules export",
       "Generated: " + stamp,
       "DEMO DATA ONLY — do not use on a live system. These rules are examples for training only.",
       "",
@@ -464,7 +638,7 @@
   function incidentReportText(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot — DEMO incident report",
+      "Xgo AI Security Bot v10.0 — DEMO incident report",
       "Generated: " + stamp,
       "DEMO DATA ONLY — all IPs, attacks and actions below are invented demo data for training.",
       "",
@@ -679,16 +853,23 @@
     $("log-input").value = ""; $("log-summary").hidden = true; $("log-progress-wrap").hidden = true;
     $("log-status").textContent = "No log analysed yet."; logDemo("Log analysis cleared.");
   });
+  /* Demo contact form — sends nothing anywhere. */
+  var contactForm = $("contact-form");
+  if (contactForm) contactForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    $("contact-note").textContent = "Demo only — your message was not sent, stored or shared anywhere.";
+    logDemo("Demo contact form submitted (nothing sent).");
+  });
   renderMalicious("");
   renderBlocked(); renderRules(); renderChecklist(); renderTip(); updateStats();
-  logDemo("AI Security Bot started — demo mode, no live network.");
+  logDemo("AI Security Bot v10.0 started — demo mode, no live network.");
   logDemo("Auto-block is on (demo).");
   addIncident("Bot started — watching your demo site.");
   simulateAttack(); simulateAttack();
   allowed = 12; updateStats();
   startClock();
-  /* Matrix code rain — lightweight canvas, paused on demand / reduced motion, decorative only */
-  var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = true, rainTimer = null;
+  /* Matrix code rain — toggleable theme, OFF by default in the clean v10.0 layout, decorative only */
+  var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = false, rainTimer = null;
   function sizeRain(){ if (rain){ rain.width = window.innerWidth; rain.height = window.innerHeight; } }
   function drawRain(){
     if (!rctx || !rainOn) return;
@@ -701,17 +882,21 @@
     }
   }
   var rainDrops = [];
-  if (rain && rctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    sizeRain(); window.addEventListener("resize", sizeRain);
-    rctx.fillStyle = "#000"; rctx.fillRect(0, 0, rain.width, rain.height);
-    rainTimer = setInterval(drawRain, 80);
-  }
   var rainBtn = $("rain-toggle");
   if (rainBtn) rainBtn.addEventListener("click", function(){
     rainOn = !rainOn;
-    if (rainOn){ rainTimer = setInterval(drawRain, 80); this.textContent = "Pause code rain"; }
-    else { if (rainTimer) clearInterval(rainTimer); rainTimer = null; this.textContent = "Resume code rain"; }
-    logDemo(rainOn ? "Matrix code rain resumed." : "Matrix code rain paused.");
+    if (rainOn){
+      if (rain) rain.classList.add("on");
+      sizeRain(); window.addEventListener("resize", sizeRain);
+      if (rctx){ rctx.fillStyle = "#000"; rctx.fillRect(0, 0, rain.width, rain.height); }
+      rainTimer = setInterval(drawRain, 80);
+      this.textContent = "Disable code rain";
+    } else {
+      if (rainTimer) clearInterval(rainTimer); rainTimer = null;
+      if (rain) rain.classList.remove("on");
+      this.textContent = "Enable code rain";
+    }
+    logDemo(rainOn ? "Matrix code rain enabled." : "Matrix code rain disabled.");
   });
   document.querySelectorAll(".bottom-nav button").forEach(function(b){
     b.addEventListener("click", function(){

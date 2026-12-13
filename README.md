@@ -1,4 +1,4 @@
-# Xgo AI Security Bot — v2.1
+# Xgo AI Security Bot — v10.0
 
 **Suggested price: US$19**
 
@@ -6,7 +6,17 @@ A defensive cybersecurity bot dashboard — demo data only. Real-time in the bro
 
 ## What it is
 
-Xgo AI Security Bot watches for attacks and defends your own demo site. A live simulated attack feed arrives every few seconds, the bot blocks or monitors each one, and you can see the threat score, blocked IPs, firewall rules, a security checklist, AI hardening suggestions and an incident log — all on one screen.
+Xgo AI Security Bot watches for attacks and defends your own demo site. A live simulated attack feed arrives every second, the bot blocks or monitors each one, and you can see the threat score, blocked IPs, firewall rules, a security checklist, AI hardening suggestions and an incident log — all on one screen.
+
+## New in v10.0 — defence-technology redesign
+
+- **Original Xgo defence-technology layout** — clean header with the XGO AI SECURITY BOT brand and in-app nav (Products / Services / Technology / News / Showroom / Contact) that scrolls to sections on the same page, never out to another site. A hero with a dark network-mesh background drawn as original inline SVG/CSS only (no copied image), headlined in Xgo's own words: "Defensive technology for a safer future".
+- **Domains section (Showroom)** — Land, Maritime, Air, Joint & multi-domain and Interoperability as demo domain cards describing what the bot would monitor in each domain, demo only.
+- **Technology section** — Artificial Intelligence, Machine Learning, Cloud Computing, Cybersecurity, Mobile Computing and Augmented Reality as expandable demo technology cards, plus two detail sections: **Computer Vision** (pattern / anomaly detection on demo network data only, with a clear note it does NOT identify people — no facial recognition, no tracking people in photos) and **Natural Language Processing** (demo log-text analysis only).
+- **News section** — demo release notes for the bot (v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
+- **Contact section** — a demo enquiry form that sends, stores and shares nothing; the page is a demo, not a real company, and says so.
+- **Matrix code rain is now a toggleable theme, OFF by default** in the clean defence layout — turn it on with the "Enable code rain" button in the header if you want the v2.1 look back.
+- **Everything from v2.1 kept intact** — 1-second real-time live feed, live clock, LIVE/PAUSED badge, live stats and threat level, military style, phone app + desktop layouts, TEST-NET demo IPs only, local log analysis, firewall export, incident reports, 10-item checklist, DEMO DATA ONLY and defensive-only labelling, peak performance, single file, no external dependencies, no fetch/XHR.
 
 ## New in v2.1 — real-time, Matrix + military style, app + desktop
 
@@ -36,7 +46,7 @@ Xgo AI Security Bot watches for attacks and defends your own demo site. A live s
 - **AI hardening suggestions** — demo AI tips (2FA, updates, password manager, backups, login limits, checking public files); simulated, not a real AI service
 - **Incident log** — timestamped record of demo incidents handled
 - **Demo log panel** — "Demo log · simulated entries only", timestamped, capped at 30 entries, with Clear
-- **Peak performance** — single file, zero external resources, no fetch/XHR, minimal re-renders (feed ticks every 2 seconds and appends one row, stats update only on change), `content-visibility` on cards/panels, fast offline loading
+- **Peak performance** — single file, zero external resources, no fetch/XHR, minimal re-renders (feed ticks every second and appends one row, stats update only on change), `content-visibility` on cards/panels, fast offline loading
 - **2027-spec design** — clean glassy cards, rounded corners, soft shadows, good dark contrast, 44px touch targets, visible focus rings, `prefers-reduced-motion` support, responsive phone + desktop
 
 ## How to use
@@ -47,14 +57,17 @@ Open `index.html` in any modern browser. No install, no server, no account, no i
 
 - **Demo data only.** Every attack, IP, score, rule and suggestion on this page is invented example data. No live network, no real attacks, no real blocking.
 - **Defensive only.** This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, and it performs no surveillance of people.
+- **No facial recognition, no people tracking.** The Computer Vision detail is pattern/anomaly detection on demo network data only. It does not identify people, does not use facial recognition, does not track people in photos or video, and there are no cameras, photos or videos in this demo.
 - **Prototype / training tool only.** This is a learning prototype, not a production security product.
 - **NOT certified, NOT audited, NOT military-grade, NOT contract-ready.** It has not been independently security-audited or certified to any standard, and it is not suitable for defence, government or contract use. Any real defence use would need proper accreditation, independent audit and legal advice first.
 - **Not a real security service.** Not a firewall, antivirus or intrusion-detection system. Do not rely on it to protect a live site — get a real security review first.
 - **Demo AI only.** The hardening suggestions are simulated tips, not a real AI service and not advice for a live site.
 - **Log analysis is local pattern-matching only.** It counts common patterns in logs you paste or open; it is not a SIEM, it cannot detect every attack, and a clean result does not mean a system is safe.
+- **Original Xgo work.** The layout is Xgo's own; it is inspired in structure only by defence-technology sites in general and copies no other site's branding, logos, text, wording or images.
 
 ## Changelog
 
+- **v10.0 (13 Dec 2026)** — Defence-technology redesign: clean header with in-app nav (Products / Services / Technology / News / Showroom / Contact), original SVG network-mesh hero ("Defensive technology for a safer future"), demo domain cards (Land, Maritime, Air, Joint & multi-domain, Interoperability), expandable technology cards (AI, ML, Cloud, Cybersecurity, Mobile, AR) plus Computer Vision (demo network data only, no facial recognition, no people tracking) and NLP (demo log-text analysis) detail sections, demo News and Contact sections. Matrix code rain now a toggleable theme, OFF by default. All v2.1 live features kept. Version jumped to v10.0 at Joel's request.
 - **v2.1 (13 Dec 2026)** — Real-time: 1-second live feed, live clock, LIVE/PAUSED badge, live stats every tick, live threat level from the last 10 attacks. Matrix-style layout (black/green, code-rain canvas, pausable, reduced-motion aware) with a military-style tactical look, and app + desktop layouts (phone bottom nav, desktop multi-column command centre). TEST-NET demo IPs, DEMO labelling and defensive-only limits kept.
 - **v2.0 (13 Dec 2026)** — Added real local log analysis (paste or upload, chunked parsing, in-browser only), firewall-rule export (.txt), incident reports (.txt and .csv, labelled DEMO), expanded hardening checklist to 10 standard items, and peak-performance upgrades (chunked parsing, single-row feed appends, cached stat writes, DocumentFragment renders). Version bumped to v2.0.
 - **v1.0 (13 Dec 2026)** — First release. Defensive-only demo bot with live simulated attack feed, auto-block toggle, safety score, blocked IPs, firewall rules, checklist, AI suggestions, incident log and demo log. Peak-performance build: single file, no external dependencies, minimal re-renders.
