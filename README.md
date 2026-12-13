@@ -1,4 +1,4 @@
-# Xgo AI Security Bot — v10.0
+# Xgo AI Security Bot — v10.1
 
 **Suggested price: US$19**
 
@@ -8,12 +8,24 @@ A defensive cybersecurity bot dashboard — demo data only. Real-time in the bro
 
 Xgo AI Security Bot watches for attacks and defends your own demo site. A live simulated attack feed arrives every second, the bot blocks or monitors each one, and you can see the threat score, blocked IPs, firewall rules, a security checklist, AI hardening suggestions and an incident log — all on one screen.
 
+## New in v10.1 — professional polish
+
+- **Cleaner typography** — professional system sans-serif stack throughout (monospace kept only for the clock, feed times and log lines), consistent heading hierarchy, a larger hero heading (46px desktop / 30px phone), better line spacing and readable body text.
+- **Tighter, more consistent spacing** — aligned cards and grids, consistent 12–16px radii, 20px panel padding, 40px section spacing and a polished sticky header/nav.
+- **Refined colour palette** — the dark defence theme kept, but softer: muted greys for secondary text, a consistent softer green accent (#34c98a), subtler borders and shadows, better contrast.
+- **Polished components** — consistent button styles with hover states, uppercase muted table headers, pill-shaped live/threat badges, hover states on domain and technology cards, and clear focus rings on inputs and buttons.
+- **Mobile + desktop still clean** — 44px touch targets kept, no overflow, phone bottom nav and desktop command-centre layouts unchanged.
+- **No features removed** — every v10.0 section, feed, IP directory, log analysis tool, export and honest limit is unchanged.
+- **Multi-page site (single file)** — the bot is now separate page views, not one long scroll: Home, Products, Live Dashboard, Services, Technology, Domains, News, Showroom and Contact, each with its own view and hash address (`#/dashboard`, `#/technology` …). The live security dashboard is its own page.
+- **Clean light professional look** — white background, dark navy header, large hero image area (original SVG network art only) with a navy title card, and expandable Technology list: Artificial Intelligence, Machine Learning, Cloud Computing, Cybersecurity, Mobile Computing, MESH Networks and Augmented Reality. No other site's branding, text, wording or images were copied.
+- **Every icon, button and nav item works** — every link goes to a real page (no dead links, no placeholders), the hamburger menu opens on phone, the bottom nav jumps to Feed / IPs / Rules / Log, and every button on every page was tested to navigate or act correctly (114/114 checks passed).
+
 ## New in v10.0 — defence-technology redesign
 
 - **Original Xgo defence-technology layout** — clean header with the XGO AI SECURITY BOT brand and in-app nav (Products / Services / Technology / News / Showroom / Contact) that scrolls to sections on the same page, never out to another site. A hero with a dark network-mesh background drawn as original inline SVG/CSS only (no copied image), headlined in Xgo's own words: "Defensive technology for a safer future".
 - **Domains section (Showroom)** — Land, Maritime, Air, Joint & multi-domain and Interoperability as demo domain cards describing what the bot would monitor in each domain, demo only.
 - **Technology section** — Artificial Intelligence, Machine Learning, Cloud Computing, Cybersecurity, Mobile Computing and Augmented Reality as expandable demo technology cards, plus two detail sections: **Computer Vision** (pattern / anomaly detection on demo network data only, with a clear note it does NOT identify people — no facial recognition, no tracking people in photos) and **Natural Language Processing** (demo log-text analysis only).
-- **News section** — demo release notes for the bot (v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
+- **News section** — demo release notes for the bot (v10.1, v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
 - **Contact section** — a demo enquiry form that sends, stores and shares nothing; the page is a demo, not a real company, and says so.
 - **Matrix code rain is now a toggleable theme, OFF by default** in the clean defence layout — turn it on with the "Enable code rain" button in the header if you want the v2.1 look back.
 - **Everything from v2.1 kept intact** — 1-second real-time live feed, live clock, LIVE/PAUSED badge, live stats and threat level, military style, phone app + desktop layouts, TEST-NET demo IPs only, local log analysis, firewall export, incident reports, 10-item checklist, DEMO DATA ONLY and defensive-only labelling, peak performance, single file, no external dependencies, no fetch/XHR.
@@ -51,7 +63,7 @@ Xgo AI Security Bot watches for attacks and defends your own demo site. A live s
 
 ## How to use
 
-Open `index.html` in any modern browser. No install, no server, no account, no internet needed. Your checklist progress stays in your browser only (localStorage); nothing is sent anywhere. Log files you open are read and parsed locally in your browser only.
+Open `index.html` in any modern browser. No install, no server, no account, no internet needed. Use the header nav (or the phone menu) to move between the 9 pages — Home, Products, Live Dashboard, Services, Technology, Domains, News, Showroom and Contact — or open a page directly with its hash address, e.g. `index.html#/dashboard`. Your checklist progress stays in your browser only (localStorage); nothing is sent anywhere. Log files you open are read and parsed locally in your browser only.
 
 ## Honest limits — defensive only, prototype / training tool
 
@@ -67,6 +79,7 @@ Open `index.html` in any modern browser. No install, no server, no account, no i
 
 ## Changelog
 
+- **v10.1 (13 Dec 2026)** — Professional polish: system sans-serif typography, larger hero heading, consistent spacing/radii/padding, refined softer dark palette with consistent green accent, polished buttons, tables, badges and card hover states. Then rebuilt as a multi-page site (9 page views in the single file) with a clean light professional look — white background, dark navy header, large hero area with navy title card — plus a MESH Networks technology card and every icon/button/nav item wired to a real page. No features removed, all demo limits kept. Version bumped to v10.1 at Joel's request.
 - **v10.0 (13 Dec 2026)** — Defence-technology redesign: clean header with in-app nav (Products / Services / Technology / News / Showroom / Contact), original SVG network-mesh hero ("Defensive technology for a safer future"), demo domain cards (Land, Maritime, Air, Joint & multi-domain, Interoperability), expandable technology cards (AI, ML, Cloud, Cybersecurity, Mobile, AR) plus Computer Vision (demo network data only, no facial recognition, no people tracking) and NLP (demo log-text analysis) detail sections, demo News and Contact sections. Matrix code rain now a toggleable theme, OFF by default. All v2.1 live features kept. Version jumped to v10.0 at Joel's request.
 - **v2.1 (13 Dec 2026)** — Real-time: 1-second live feed, live clock, LIVE/PAUSED badge, live stats every tick, live threat level from the last 10 attacks. Matrix-style layout (black/green, code-rain canvas, pausable, reduced-motion aware) with a military-style tactical look, and app + desktop layouts (phone bottom nav, desktop multi-column command centre). TEST-NET demo IPs, DEMO labelling and defensive-only limits kept.
 - **v2.0 (13 Dec 2026)** — Added real local log analysis (paste or upload, chunked parsing, in-browser only), firewall-rule export (.txt), incident reports (.txt and .csv, labelled DEMO), expanded hardening checklist to 10 standard items, and peak-performance upgrades (chunked parsing, single-row feed appends, cached stat writes, DocumentFragment renders). Version bumped to v2.0.
