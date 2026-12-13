@@ -1,8 +1,14 @@
-# Xgo AI Security Bot — v10.2
+# Xgo AI Security Bot — v11.0
 
 **Suggested price: US$19**
 
 A defensive cybersecurity bot dashboard — demo data only. Real-time in the browser: the attack feed, stats, clock and threat level all update live every second, using simulated demo data only.
+
+## New in v11.0 — peak performance and polish
+
+- **Peak performance pass** — faster loads and a smoother live feed: DOM lookups are cached (each element is fetched once), the clock's time formatter is hoisted instead of being re-created on every tick, the malicious-IP search is debounced to one re-render per 150ms while typing, and **all timers pause when the tab is hidden** (live feed, clock and code rain) and resume when it becomes visible again — saving battery and CPU. The feed still appends one row per tick, stats still only write when a value changes, and log analysis still parses in chunks.
+- **Further polish of the multi-page professional look** — a consistent spacing scale across sections, cards and panels, refined card and panel padding, clearer headings with tighter letter-spacing, a larger hero heading, and wide tables that now scroll inside their panel on phones instead of overflowing the page.
+- **Everything kept** — all 9 pages, every icon/link working, the v10.2 menu fix (closed menu is `display:none`, closes on link/scrim/Escape/close button), the clock showing the real time immediately, the bottom nav not overlapping content, all features, and all demo limits (TEST-NET IPs only, no facial recognition, no people tracking, no fetch/XHR, demo data only). Tested (see Changelog).
 
 ## What it is
 
@@ -37,7 +43,7 @@ Joel's phone screenshot (7:16pm, 13 Dec) showed two bugs, both fixed and tested:
 - **Original Xgo defence-technology layout** — clean header with the XGO AI SECURITY BOT brand and in-app nav (Products / Services / Technology / News / Showroom / Contact) that scrolls to sections on the same page, never out to another site. A hero with a dark network-mesh background drawn as original inline SVG/CSS only (no copied image), headlined in Xgo's own words: "Defensive technology for a safer future".
 - **Domains section (Showroom)** — Land, Maritime, Air, Joint & multi-domain and Interoperability as demo domain cards describing what the bot would monitor in each domain, demo only.
 - **Technology section** — Artificial Intelligence, Machine Learning, Cloud Computing, Cybersecurity, Mobile Computing and Augmented Reality as expandable demo technology cards, plus two detail sections: **Computer Vision** (pattern / anomaly detection on demo network data only, with a clear note it does NOT identify people — no facial recognition, no tracking people in photos) and **Natural Language Processing** (demo log-text analysis only).
-- **News section** — demo release notes for the bot (v10.2, v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
+- **News section** — demo release notes for the bot (v11.0, v10.2, v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
 - **Contact section** — a demo enquiry form that sends, stores and shares nothing; the page is a demo, not a real company, and says so.
 - **Matrix code rain is now a toggleable theme, OFF by default** in the clean defence layout — turn it on with the "Enable code rain" button in the header if you want the v2.1 look back.
 - **Everything from v2.1 kept intact** — 1-second real-time live feed, live clock, LIVE/PAUSED badge, live stats and threat level, military style, phone app + desktop layouts, TEST-NET demo IPs only, local log analysis, firewall export, incident reports, 10-item checklist, DEMO DATA ONLY and defensive-only labelling, peak performance, single file, no external dependencies, no fetch/XHR.
@@ -91,6 +97,7 @@ Open `index.html` in any modern browser. No install, no server, no account, no i
 
 ## Changelog
 
+- **v11.0 (13 Dec 2026)** — Peak performance and polish: cached DOM lookups, hoisted time formatter, debounced IP search, timers pause when the tab is hidden and resume on return; consistent spacing scale, refined cards/panels, clearer headings, mobile tables scroll inside their panel. All 9 pages, v10.2 menu fix, clock and bottom-nav behaviour unchanged. Tested 82/82, 0 JS errors.
 - **v10.2 (13 Dec 2026)** — Phone bug fixes from Joel's screenshot: CSS cascade bug made the mobile nav permanently open (covering half the page) and the hamburger look dead — fixed with a late, higher-specificity mobile override; nav is now an absolute dropdown, fully hidden when closed, with a visible ✕ Close button, scrim tap, Escape and link-tap closing, body scroll lock while open; compact phone header; 88px bottom clearance for the bottom nav; clock now shows the real time immediately. Tested 42/42, 0 JS errors.
 - **v10.1 (13 Dec 2026)** — Professional polish: system sans-serif typography, larger hero heading, consistent spacing/radii/padding, refined softer dark palette with consistent green accent, polished buttons, tables, badges and card hover states. Then rebuilt as a multi-page site (9 page views in the single file) with a clean light professional look — white background, dark navy header, large hero area with navy title card — plus a MESH Networks technology card and every icon/button/nav item wired to a real page. No features removed, all demo limits kept. Version bumped to v10.1 at Joel's request.
 - **v10.0 (13 Dec 2026)** — Defence-technology redesign: clean header with in-app nav (Products / Services / Technology / News / Showroom / Contact), original SVG network-mesh hero ("Defensive technology for a safer future"), demo domain cards (Land, Maritime, Air, Joint & multi-domain, Interoperability), expandable technology cards (AI, ML, Cloud, Cybersecurity, Mobile, AR) plus Computer Vision (demo network data only, no facial recognition, no people tracking) and NLP (demo log-text analysis) detail sections, demo News and Contact sections. Matrix code rain now a toggleable theme, OFF by default. All v2.1 live features kept. Version jumped to v10.0 at Joel's request.

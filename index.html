@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xgo AI Security Bot v10.2 — Demo</title>
+<title>Xgo AI Security Bot v11.0 — Demo</title>
 <style>
 
   :root{
@@ -200,6 +200,36 @@
     #menu-scrim{display:block;position:fixed;inset:0;background:rgba(11,21,38,.45);z-index:15}
     #menu-scrim[hidden]{display:none}
   }
+  /* v11.0 polish — consistent spacing scale, refined cards, clearer headings, better mobile layout */
+  :root{ --space-xs:8px; --space-sm:14px; --space-md:20px; --space-lg:28px; --space-xl:44px; }
+  section.page-section{margin-bottom:var(--space-xl)}
+  .page-head{padding:36px 0 4px}
+  .page-head h1{font-size:36px;letter-spacing:-.02em}
+  section.page-section>h2{font-size:27px;letter-spacing:-.015em}
+  .panel{padding:22px}
+  .panel h2{font-size:18.5px;letter-spacing:-.01em}
+  .card{padding:22px}
+  .cards{gap:16px}
+  .grid{gap:18px}
+  .hero-card{padding:30px 34px}
+  .hero-card h1{font-size:42px}
+  .link-card,.domain-card{padding:24px}
+  .tech-grid{gap:16px}
+  details.tech-card{padding:18px 20px}
+  .news-list{gap:16px}
+  .news-list li{padding:18px 20px}
+  .log-panel{padding:22px}
+  @media (max-width:600px){
+    .page-head{padding:28px 0 4px}
+    .page-head h1{font-size:28px}
+    section.page-section>h2{font-size:23px}
+    .hero-card{padding:24px 22px}
+    .hero-card h1{font-size:30px}
+    .panel,.card,.log-panel{padding:18px}
+    /* v11.0: wide tables scroll inside their panel on phones instead of overflowing the page */
+    table{display:block;overflow-x:auto;white-space:nowrap}
+    .feed{max-height:300px}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
 </style>
@@ -250,7 +280,7 @@
     </svg>
     </div>
     <div class="hero-card">
-      <span class="hero-tag">XGO AI SECURITY BOT · v10.2 · DEMO</span>
+      <span class="hero-tag">XGO AI SECURITY BOT · v11.0 · DEMO</span>
       <h1>Defensive technology for a safer future</h1>
       <p class="hero-sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
       <div class="btn-row">
@@ -513,6 +543,7 @@
     <h2>News — demo updates</h2>
     <p class="section-lead">Release notes for the demo bot. These are notes about this training tool, not real-world security news.</p>
     <ul class="news-list">
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 11.0 — peak performance and polish</h3><p>Faster loads and a smoother live feed: cached lookups, timers that pause when the tab is hidden, a debounced IP search and less re-rendering — plus a further polish of the multi-page professional look, with more consistent spacing, refined cards and clearer headings on phone and desktop. All 9 pages, the v10.2 menu fix and every demo limit unchanged.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.2 — phone menu, scrolling and clock fixes</h3><p>Fixed from Joel's phone screenshot: the mobile menu could not be closed and covered half the page (a CSS ordering bug kept the nav always open), the header is now compact on phones, the bottom nav no longer hides content, and the clock shows the real time immediately. Every way of closing the menu was tested.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.1 — professional polish</h3><p>A cleaner, more professional look across the whole page: consistent typography and spacing, a softer refined colour palette, polished cards, tables, buttons and badges, and a larger hero heading — with every feature and demo limit unchanged.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.0 — defence-technology redesign</h3><p>The bot gets a clean defence-technology layout: a new header with in-app sections, a network-mesh hero, demo domain cards, expandable technology cards and detail sections on computer vision and language processing. All v2.1 live features are kept, and the Matrix code rain is now an optional theme, off by default.</p></li>
@@ -568,7 +599,7 @@
   <nav class="bottom-nav" aria-label="Bot sections"><button type="button" data-page="dashboard" data-goto="command-centre">FEED</button><button type="button" data-page="dashboard" data-goto="malicious">IPS</button><button type="button" data-page="services" data-goto="rules">RULES</button><button type="button" data-page="dashboard" data-goto="log">LOG</button></nav>
   <div class="note"><b>Defensive only.</b> This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, it blocks nothing real, and it sends nothing anywhere. All attacks, IPs, scores and suggestions on this page are invented demo data.</div>
 </main>
-<footer>Xgo AI Security Bot v10.2 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
+<footer>Xgo AI Security Bot v11.0 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
 <script>
 (function(){
   "use strict";
@@ -578,7 +609,9 @@
     var _clk = document.getElementById("live-clock");
     if (_clk) _clk.textContent = _p(_cd.getHours())+":"+_p(_cd.getMinutes())+":"+_p(_cd.getSeconds());
   } catch(e){}
-  var $ = function(id){ return document.getElementById(id); };
+  /* v11.0 peak performance: cache DOM lookups — getElementById runs once per id. */
+  var __elCache = {};
+  var $ = function(id){ var e = __elCache[id]; if (!e){ e = document.getElementById(id); if (e) __elCache[id] = e; } return e; };
   var DEMO_IPS = ["203.0.113.45","198.51.100.23","192.0.2.88","203.0.113.91","198.51.100.140","192.0.2.17"];
   var ATTACKS = [
     {type:"SQL injection attempt", sev:"high", cls:"high"},
@@ -654,7 +687,8 @@
     $("ip-detail").hidden = false;
     logDemo("Viewed demo malicious IP " + m.ip + " (" + m.type + ", score " + m.score + ").");
   }
-  function now(){ var d = new Date(); function p(n){ return (n<10?"0":"")+n; } return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  function now(){ var d = new Date(); return pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds()); }
   function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
   function logDemo(msg){
     var ul = $("demo-log"); var li = el("li"); li.appendChild(el("time", null, now())); li.appendChild(el("span", null, msg));
@@ -757,7 +791,7 @@
   function exportRules(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot v10.2 — DEMO firewall rules export",
+      "Xgo AI Security Bot v11.0 — DEMO firewall rules export",
       "Generated: " + stamp,
       "DEMO DATA ONLY — do not use on a live system. These rules are examples for training only.",
       "",
@@ -775,7 +809,7 @@
   function incidentReportText(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot v10.2 — DEMO incident report",
+      "Xgo AI Security Bot v11.0 — DEMO incident report",
       "Generated: " + stamp,
       "DEMO DATA ONLY — all IPs, attacks and actions below are invented demo data for training.",
       "",
@@ -950,8 +984,22 @@
     if (t && (t.textContent !== "THREAT: " + level)){ t.textContent = "THREAT: " + level; t.className = "threat " + cls; }
   }
   function tickClock(){ var c = $("live-clock"); if (c) c.textContent = now(); }
+  var clockTimer = null;
   function startFeed(){ if (timer) return; timer = setInterval(simulateAttack, 1000); } /* real-time: 1-second ticks, simulated demo data only */
-  function startClock(){ tickClock(); setInterval(tickClock, 1000); }
+  function startClock(){ tickClock(); if (clockTimer) return; clockTimer = setInterval(tickClock, 1000); }
+  /* v11.0 peak performance: pause all timers when the tab is hidden (saves battery/CPU),
+     resume them when it becomes visible again. Feed stays paused if the user paused it. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden){
+      stopFeed();
+      if (clockTimer){ clearInterval(clockTimer); clockTimer = null; }
+      if (rainTimer){ clearInterval(rainTimer); rainTimer = null; }
+    } else {
+      if (!paused) startFeed();
+      startClock();
+      if (rainOn && !rainTimer) rainTimer = setInterval(drawRain, 80);
+    }
+  });
   function stopFeed(){ if (timer){ clearInterval(timer); timer = null; } }
   $("pause-feed").addEventListener("click", function(){
     paused = !paused;
@@ -964,7 +1012,13 @@
   $("clear-log").addEventListener("click", function(){ $("demo-log").innerHTML = ""; logDemo("Demo log cleared."); });
   $("next-tip").addEventListener("click", function(){ tipIdx++; renderTip(); logDemo("AI suggestion shown: " + TIPS[tipIdx % TIPS.length].t); });
   $("autoblock").addEventListener("change", function(){ logDemo("Auto-block " + (this.checked ? "turned on (demo)." : "turned off — attacks monitored only (demo).")); });
-  $("ip-search").addEventListener("input", function(){ renderMalicious(this.value); });
+  /* v11.0: debounce IP search — re-render at most once per 150ms while typing. */
+  var __ipSearchTimer = null;
+  $("ip-search").addEventListener("input", function(){
+    var v = this.value;
+    if (__ipSearchTimer) clearTimeout(__ipSearchTimer);
+    __ipSearchTimer = setTimeout(function(){ renderMalicious(v); }, 150);
+  });
   $("ip-search-clear").addEventListener("click", function(){ $("ip-search").value = ""; renderMalicious(""); $("ip-detail").hidden = true; logDemo("Malicious IP search cleared."); });
   $("ip-detail-close").addEventListener("click", function(){ $("ip-detail").hidden = true; });
   $("export-rules").addEventListener("click", exportRules);
@@ -999,13 +1053,13 @@
   });
   renderMalicious("");
   renderBlocked(); renderRules(); renderChecklist(); renderTip(); updateStats();
-  logDemo("AI Security Bot v10.2 started — demo mode, no live network.");
+  logDemo("AI Security Bot v11.0 started — demo mode, no live network.");
   logDemo("Auto-block is on (demo).");
   addIncident("Bot started — watching your demo site.");
   simulateAttack(); simulateAttack();
   allowed = 12; updateStats();
   startClock();
-  /* Matrix code rain — toggleable theme, OFF by default in the clean v10.2 layout, decorative only */
+  /* Matrix code rain — toggleable theme, OFF by default in the clean v11.0 layout, decorative only */
   var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = false, rainTimer = null;
   function sizeRain(){ if (rain){ rain.width = window.innerWidth; rain.height = window.innerHeight; } }
   function drawRain(){
