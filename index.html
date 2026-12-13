@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo AI Security Bot v2.1 — Demo</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#000;color:#00e676;line-height:1.5;background-image:linear-gradient(rgba(0,255,65,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.05) 1px,transparent 1px);background-size:32px 32px}
+  header{background:rgba(0,10,2,.92);border-bottom:2px solid #00ff41;padding:10px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+  #matrix-rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.18;z-index:0}
+  main,footer{position:relative;z-index:1}
+  .live-badge{display:inline-flex;align-items:center;gap:7px;background:#00330f;color:#00ff41;border:1px solid #00ff41;border-radius:4px;padding:5px 12px;font-size:13px;font-weight:700;letter-spacing:2px}
+  .live-badge .dot{width:9px;height:9px;border-radius:50%;background:#00ff41;box-shadow:0 0 8px #00ff41}
+  .live-badge.paused{background:#330000;color:#ff6b6b;border-color:#ff6b6b}
+  .live-badge.paused .dot{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b}
+  #live-clock{font-variant-numeric:tabular-nums;color:#00ff41;font-weight:700;letter-spacing:1px}
+  .threat{font-weight:800;letter-spacing:2px;padding:5px 12px;border-radius:4px;border:1px solid #00ff41}
+  .threat.low{color:#00ff41}.threat.guarded{color:#aaff00}.threat.elevated{color:#ffcf5c;border-color:#ffcf5c}.threat.high{color:#ff9a3d;border-color:#ff9a3d}.threat.critical{color:#ff6b6b;border-color:#ff6b6b}
+  h1,h2{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-transform:uppercase;color:#00ff41}
+  .card,.panel,.log-panel{background:rgba(0,20,4,.82);border:1px solid #00a82b;border-radius:6px;box-shadow:0 0 0 1px rgba(0,255,65,.12),0 8px 24px rgba(0,0,0,.6)}
+  .card b,.score{color:#00ff41}
+  .bottom-nav{display:none}
+  @media (max-width:768px){.bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(0,10,2,.96);border-top:2px solid #00ff41;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around} .bottom-nav button{background:none;border:1px solid #00a82b;color:#00ff41;border-radius:6px;padding:10px 6px;font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;min-height:44px;flex:1} body{padding-bottom:64px}}
+  @media (min-width:1024px){main{max-width:1440px} .command-centre{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:start} .command-centre .panel{margin-top:0!important} .cards{grid-template-columns:repeat(4,1fr)}}
+  .brand{font-size:21px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .brand span{color:#3ddc97}
+  .demo-badge{background:#7a5b00;color:#ffe08a;border:1px solid #a8871f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+  .status-pill{display:inline-flex;align-items:center;gap:7px;background:#123f2a;color:#7fe0a8;border:1px solid #1f6b43;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .status-dot{width:9px;height:9px;border-radius:50%;background:#3ddc97;display:inline-block}
+  main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
+  h1{font-size:30px;margin:6px 0;text-align:center}
+  .sub{text-align:center;color:#aebccb;max-width:720px;margin:0 auto 18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:rgba(28,38,49,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 120px}
+  .card b{font-size:26px;display:block;font-variant-numeric:tabular-nums}
+  .card span{color:#aebccb;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .panel{background:rgba(22,29,37,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.22);content-visibility:auto;contain-intrinsic-size:auto 260px}
+  .panel h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+  .panel p{margin:0 0 12px;color:#8fa1b3;font-size:13px}
+  .feed{list-style:none;padding:0;margin:0;max-height:260px;overflow:auto;font-size:14px}
+  .feed li{padding:9px 0;border-bottom:1px solid #2a3644;display:flex;gap:10px;align-items:flex-start}
+  .feed li:last-child{border-bottom:none}
+  .feed time{color:#8fa1b3;font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums;padding-top:2px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;flex-shrink:0}
+  .low{background:#123f2a;color:#7fe0a8}.med{background:#4a3200;color:#ffcf5c}.high{background:#4d1a1a;color:#ff9a9a}.blocked{background:#123f2a;color:#7fe0a8}.monitored{background:#233246;color:#9db8d2}
+  .feed .src{color:#8fa1b3;font-size:12px}
+  button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
+  .btn{background:#2f7fd0;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:14px;min-height:44px}
+  .btn.ghost{background:#2a3644;color:#e8eef4;border:1px solid #3a4a5c}
+  .btn.danger{background:#4d1a1a;color:#ff9a9a;border:1px solid #6b2a2a}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #2a3644}
+  th{color:#aebccb;font-size:13px}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .switch{position:relative;width:52px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;background:#2a3644;border-radius:999px;transition:background .2s;pointer-events:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch input:checked + .track{background:#1f6b43}
+  .switch input:checked + .track::after{left:25px}
+  .switch input:focus-visible + .track{outline:3px solid #3aa0ff;outline-offset:2px}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #2a3644;font-size:14px}
+  .checklist li:last-child{border-bottom:none}
+  .checklist input{width:20px;height:20px;margin-top:2px;accent-color:#3ddc97;flex-shrink:0}
+  .progress{height:10px;background:#2a3644;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .progress i{display:block;height:100%;background:#3ddc97;border-radius:999px}
+  .ai-tip{background:#1c2631;border:1px solid #2a3644;border-radius:12px;padding:12px;font-size:14px;margin-bottom:10px}
+  .ai-tip b{color:#3ddc97}
+  .score-wrap{display:flex;align-items:center;gap:14px}
+  .score{font-size:44px;font-weight:800;color:#3ddc97;font-variant-numeric:tabular-nums;line-height:1}
+  .score-bar{flex:1;height:12px;background:#2a3644;border-radius:999px;overflow:hidden}
+  .score-bar i{display:block;height:100%;background:#3ddc97;border-radius:999px}
+  .log-panel{background:rgba(28,38,49,.72);backdrop-filter:blur(12px);border:1px solid #2a3644;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .log-head h2{margin:0;font-size:18px}
+  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:13px}
+  .demo-log li{padding:7px 0;border-bottom:1px solid #2a3644;display:flex;gap:8px}
+  .demo-log time{color:#8fa1b3;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .detail[hidden]{display:none}
+  .detail dt{color:#8fa1b3}
+  .detail dd{margin:0;word-break:break-word}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:#1c2631}
+  .note{background:#233246;border:1px solid #3a4a5c;border-radius:12px;padding:12px;font-size:13px;color:#b9c7d6;margin-top:14px}
+  textarea{width:100%;background:#1c2631;color:#e8eef4;border:1px solid #3a4a5c;border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  .mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+  .mini-stat{background:#1c2631;border:1px solid #2a3644;border-radius:12px;padding:10px}
+  .mini-stat b{font-size:20px;display:block;word-break:break-all}
+  .mini-stat span{color:#aebccb;font-size:12px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .log-lines{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .log-lines li{padding:6px 0;border-bottom:1px solid #2a3644;word-break:break-all}
+  .plain-list{margin:6px 0 0;padding-left:20px;font-size:14px;color:#b9c7d6}
+  .plain-list li{padding:3px 0}
+  footer{color:#8fa1b3;font-size:12px;text-align:center;padding:18px}
+  @media (max-width:600px){main{padding:16px 12px}h1{font-size:25px}header{padding:10px 12px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>AI SECURITY BOT</span></div>
+  <span class="status-pill" id="bot-status"><span class="status-dot"></span> Bot active — defending (demo)</span>
+  <span class="live-badge" id="live-badge"><span class="dot"></span> LIVE</span>
+  <span id="live-clock" aria-label="Live clock">--:--:--</span>
+  <span class="threat low" id="threat-level" aria-label="Live threat level">THREAT: LOW</span>
+  <button class="btn ghost" id="rain-toggle" type="button" style="min-height:36px;padding:6px 10px">Pause code rain</button>
+  <span class="demo-badge">DEMO DATA ONLY — no live network</span>
+</header>
+<canvas id="matrix-rain" aria-hidden="true"></canvas>
+<main>
+  <h1>AI Security Bot // Tactical</h1>
+  <p class="sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
+
+  <section class="cards" aria-label="Security summary">
+    <div class="card"><b id="stat-blocked">0</b><span>Attacks blocked (demo)</span></div>
+    <div class="card"><b id="stat-allowed">0</b><span>Safe requests allowed (demo)</span></div>
+    <div class="card"><b id="stat-ips">0</b><span>Demo IPs blocked</span></div>
+    <div class="card"><b id="stat-rules">5</b><span>Firewall rules active</span></div>
+  </section>
+
+  <section class="panel" aria-label="Threat score" style="margin-bottom:14px">
+    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Site safety score</h2>
+    <p>How safe your demo site looks right now, based on the checklist and blocked attacks below.</p>
+    <div class="score-wrap"><span class="score" id="score-num">82</span><div class="score-bar"><i id="score-bar" style="width:82%"></i></div><span id="score-label" class="pill low">Good</span></div>
+  </section>
+
+  <div class="grid command-centre" id="command-centre">
+    <section class="panel" aria-label="Live attack feed">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> Live attack feed</h2>
+      <p>Simulated attacks against your demo site, arriving every second (live). Nothing here is real.</p>
+      <div class="toggle-row">
+        <span><b>Auto-block</b> — bot blocks attacks automatically (demo only)</span>
+        <label class="switch"><input type="checkbox" id="autoblock" checked><span class="track"></span><span class="sr-only" style="position:absolute;left:-9999px">Auto-block</span></label>
+      </div>
+      <ul class="feed" id="attack-feed"></ul>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="pause-feed" type="button">Pause feed</button>
+        <button class="btn ghost" id="clear-feed" type="button">Clear feed</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Blocked IPs">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg> Blocked IPs</h2>
+      <p>Demo IPs the bot has blocked. Unblocking only affects this demo list.</p>
+      <table>
+        <thead><tr><th>Demo IP</th><th>Reason</th><th>Hits</th><th></th></tr></thead>
+        <tbody id="blocked-ips"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="panel" id="malicious" style="margin-top:14px" aria-label="Malicious IP directory">
+    <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Malicious IP directory</h2>
+    <p>Invented demo examples only — every IP below is from a reserved test range (TEST-NET-1/2/3), never a real IP. No live lookups, no real blocking. Tap a row for detail.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="ip-search" type="search" placeholder="Search a demo IP, e.g. 203.0.113.45" aria-label="Search demo malicious IP" style="flex:1;min-width:220px;padding:11px 12px;border:1px solid #3a4a5c;border-radius:8px;background:#1c2631;color:#fff;font-size:15px;min-height:44px">
+      <button class="btn ghost" id="ip-search-clear" type="button">Clear</button>
+    </div>
+    <table>
+      <thead><tr><th>Demo IP</th><th>Attack type</th><th>Threat score</th><th>Country (demo)</th><th>Times blocked</th><th>Status</th></tr></thead>
+      <tbody id="malicious-body"></tbody>
+    </table>
+    <div class="detail" id="ip-detail" hidden style="margin-top:14px">
+      <h2 id="ip-detail-title" style="margin:0 0 4px;font-size:20px"></h2>
+      <p id="ip-detail-sub" style="color:#8fa1b3;font-size:13px;margin:0 0 10px"></p>
+      <dl id="ip-detail-list" style="margin:0;display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px"></dl>
+      <p class="detail-note" style="margin-top:12px;color:#ffe08a;font-size:13px">Demo example only — do not block, report or act on this IP in real life.</p>
+      <button class="btn ghost" id="ip-detail-close" type="button" style="margin-top:8px">Close detail</button>
+    </div>
+    <p id="ip-no-result" hidden style="margin-top:10px">No demo IP matches that search. Try 203.0.113.45, 198.51.100.23 or 192.0.2.88.</p>
+  </section>
+
+  <div class="grid" style="margin-top:14px">
+    <section class="panel" id="rules" aria-label="Firewall rules">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Firewall rules</h2>
+      <p>Demo rules the bot enforces on your own demo site. Toggle a rule off to see the score change.</p>
+      <table>
+        <thead><tr><th>Rule</th><th>Action</th><th>Status</th></tr></thead>
+        <tbody id="rules-body"></tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-label="Security checklist">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg> Security checklist</h2>
+      <p>Good habits for your own site. Saved in this browser only.</p>
+      <div class="progress"><i id="check-progress" style="width:0%"></i></div>
+      <p id="check-count">0 of 6 done</p>
+      <ul class="checklist" id="checklist"></ul>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <section class="panel" aria-label="AI hardening suggestions">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg> AI hardening suggestions</h2>
+      <p>Demo AI tips — simulated suggestions, not a real AI service and not advice for a live site.</p>
+      <div class="ai-tip" id="ai-tip"></div>
+      <button class="btn ghost" id="next-tip" type="button">Next suggestion</button>
+    </section>
+
+    <section class="panel" aria-label="Incident log">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9a9a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Incident log</h2>
+      <p>Timestamped record of demo incidents the bot handled.</p>
+      <ul class="feed" id="incident-log" style="max-height:220px"></ul>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <section class="panel" aria-label="Local log analysis">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Local log analysis</h2>
+      <p>Paste log lines or choose a log file from your device. Parsed entirely in this browser — nothing is uploaded, sent or stored anywhere. Large logs are parsed in chunks so the page stays smooth.</p>
+      <label for="log-input" style="display:block;font-size:13px;color:#aebccb;margin-bottom:6px">Paste log lines</label>
+      <textarea id="log-input" rows="6" placeholder="2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2"></textarea>
+      <div class="btn-row">
+        <button class="btn" id="analyze-log" type="button">Analyse pasted log</button>
+        <button class="btn ghost" id="log-file-btn" type="button">Choose a log file…</button>
+        <input type="file" id="log-file" accept=".log,.txt,text/plain" hidden>
+        <button class="btn ghost" id="log-sample" type="button">Load sample log</button>
+        <button class="btn ghost" id="log-clear" type="button">Clear results</button>
+      </div>
+      <div class="progress" id="log-progress-wrap" hidden style="margin-top:12px"><i id="log-progress" style="width:0%"></i></div>
+      <p id="log-status" style="margin-top:8px">No log analysed yet.</p>
+      <div id="log-summary" hidden>
+        <div class="mini-stats" id="log-mini-stats"></div>
+        <h3 style="margin:4px 0 6px;font-size:15px">Patterns found</h3>
+        <table>
+          <thead><tr><th>Pattern</th><th>Count</th></tr></thead>
+          <tbody id="log-patterns"></tbody>
+        </table>
+        <h3 style="margin:12px 0 6px;font-size:15px">Suspicious lines (first 10)</h3>
+        <ul class="log-lines" id="log-suspicious"></ul>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Exports and incident reports">
+      <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg> Exports &amp; incident reports</h2>
+      <p>Download demo records for training. Every file is labelled DEMO and contains TEST-NET demo IPs only — never use these files on a live system.</p>
+      <div class="btn-row">
+        <button class="btn" id="export-rules" type="button">Export firewall rules (.txt)</button>
+        <button class="btn" id="export-report-txt" type="button">Incident report (.txt)</button>
+        <button class="btn ghost" id="export-report-csv" type="button">Incident report (.csv)</button>
+      </div>
+      <p id="export-note" style="margin-top:10px">No file exported yet this session.</p>
+      <h3 style="margin:12px 0 4px;font-size:15px">What is in an incident report?</h3>
+      <ul class="plain-list">
+        <li>Generated timestamp and a clear DEMO label</li>
+        <li>Demo IPs involved (TEST-NET ranges only)</li>
+        <li>Attack types seen and actions taken (blocked / monitored, demo only)</li>
+        <li>Session totals: attacks blocked, safe requests allowed, rules active</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="log-panel" id="log" aria-label="Demo log">
+    <div class="log-head"><h2>Demo log · simulated entries only</h2><button class="btn ghost" id="clear-log" type="button">Clear log</button></div>
+    <ul class="demo-log" id="demo-log"></ul>
+  </section>
+
+  <nav class="bottom-nav" aria-label="Bot sections"><button type="button" data-goto="command-centre">FEED</button><button type="button" data-goto="malicious">IPS</button><button type="button" data-goto="rules">RULES</button><button type="button" data-goto="log">LOG</button></nav>
+  <div class="note"><b>Defensive only.</b> This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, it blocks nothing real, and it sends nothing anywhere. All attacks, IPs, scores and suggestions on this page are invented demo data.</div>
+</main>
+<footer>Xgo AI Security Bot v2.1 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var DEMO_IPS = ["203.0.113.45","198.51.100.23","192.0.2.88","203.0.113.91","198.51.100.140","192.0.2.17"];
+  var ATTACKS = [
+    {type:"SQL injection attempt", sev:"high", cls:"high"},
+    {type:"Brute-force login", sev:"high", cls:"high"},
+    {type:"Cross-site scripting (XSS)", sev:"medium", cls:"med"},
+    {type:"Port scan", sev:"medium", cls:"med"},
+    {type:"Fake login page probe", sev:"medium", cls:"med"},
+    {type:"Bot scraping pages", sev:"low", cls:"low"},
+    {type:"Suspicious file upload", sev:"high", cls:"high"},
+    {type:"Directory traversal probe", sev:"medium", cls:"med"}
+  ];
+  var TIPS = [
+    {t:"Turn on two-factor authentication", d:"Use 2FA on every account that offers it, and keep recovery codes somewhere safe offline."},
+    {t:"Keep software updated", d:"Apply updates promptly — most demo attacks in this feed target old, unpatched software."},
+    {t:"Use a password manager", d:"Give every account its own long, unique password and let a password manager remember them."},
+    {t:"Back up before you need it", d:"Keep a backup you have actually tested restoring, separate from the site it protects."},
+    {t:"Limit login attempts", d:"Lock an account briefly after several failed logins, and alert the owner about it."},
+    {t:"Check what is public", d:"Make sure no real passwords, keys or private files are sitting in a public folder or repo."}
+  ];
+  var CHECKS = ["Use a password manager","Turn on 2FA everywhere","Keep software updated","Back up and test the restore","Limit login attempts","Check no keys are in public files","Give each account only the access it needs (least privilege)","Lock devices with a PIN/password and turn on device encryption","Review app permissions and remove old accounts you no longer use","Store 2FA recovery codes safely offline, not in email or notes"];
+  var RULES = [
+    {name:"Block SQL injection patterns", action:"Block", on:true},
+    {name:"Block XSS patterns", action:"Block", on:true},
+    {name:"Limit login attempts (5 per 10 min)", action:"Rate-limit", on:true},
+    {name:"Block known demo bad IPs", action:"Block", on:true},
+    {name:"Log all blocked requests", action:"Log", on:true}
+  ];
+  var blocked = 0, allowed = 0, paused = false, feedCount = 0, tipIdx = 0, timer = null;
+  var incidents = []; /* {time, text} — kept in memory only, used by the incident report export */
+  var blockedIps = [
+    {ip:"203.0.113.45", reason:"Brute-force login", hits:47},
+    {ip:"198.51.100.23", reason:"SQL injection attempt", hits:23},
+    {ip:"192.0.2.88", reason:"Port scan", hits:12}
+  ];
+  /* Demo malicious IPs — ONLY reserved TEST-NET ranges, invented examples, never real IPs. */
+  var MALICIOUS = [
+    {ip:"203.0.113.45", type:"Brute-force login", score:92, country:"Demo — Australia", first:"9 Dec 2026", last:"13 Dec 2026", blocked:47, status:"Blocked"},
+    {ip:"198.51.100.23", type:"SQL injection attempt", score:95, country:"Demo — United States", first:"8 Dec 2026", last:"13 Dec 2026", blocked:23, status:"Blocked"},
+    {ip:"192.0.2.88", type:"Port scan", score:68, country:"Demo — Germany", first:"10 Dec 2026", last:"12 Dec 2026", blocked:12, status:"Blocked"},
+    {ip:"203.0.113.91", type:"Phishing probe", score:88, country:"Demo — United Kingdom", first:"7 Dec 2026", last:"13 Dec 2026", blocked:31, status:"Blocked"},
+    {ip:"198.51.100.140", type:"Malware download attempt", score:97, country:"Demo — Netherlands", first:"6 Dec 2026", last:"11 Dec 2026", blocked:19, status:"Blocked"},
+    {ip:"192.0.2.17", type:"Bot scraping pages", score:41, country:"Demo — Singapore", first:"11 Dec 2026", last:"13 Dec 2026", blocked:5, status:"Monitoring"},
+    {ip:"203.0.113.120", type:"Cross-site scripting (XSS)", score:74, country:"Demo — Canada", first:"9 Dec 2026", last:"12 Dec 2026", blocked:16, status:"Blocked"},
+    {ip:"198.51.100.77", type:"Suspicious file upload", score:83, country:"Demo — Japan", first:"10 Dec 2026", last:"13 Dec 2026", blocked:9, status:"Monitoring"}
+  ];
+  function renderMalicious(filter){
+    var tb = $("malicious-body"); tb.innerHTML = "";
+    var q = (filter || "").trim().toLowerCase();
+    var rows = MALICIOUS.filter(function(m){ return !q || m.ip.toLowerCase().indexOf(q) !== -1 || m.type.toLowerCase().indexOf(q) !== -1 || m.country.toLowerCase().indexOf(q) !== -1; });
+    rows.forEach(function(m){
+      var tr = document.createElement("tr"); tr.tabIndex = 0;
+      tr.appendChild(el("td", null, m.ip));
+      tr.appendChild(el("td", null, m.type));
+      var tdScore = el("td"); tdScore.appendChild(el("span", "pill " + (m.score >= 80 ? "high" : m.score >= 60 ? "med" : "low"), String(m.score) + "/100")); tr.appendChild(tdScore);
+      tr.appendChild(el("td", null, m.country));
+      tr.appendChild(el("td", null, String(m.blocked)));
+      var tdSt = el("td"); tdSt.appendChild(el("span", "pill " + (m.status === "Blocked" ? "blocked" : "monitored"), m.status)); tr.appendChild(tdSt);
+      function open(){ showIpDetail(m); }
+      tr.addEventListener("click", open);
+      tr.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+      tb.appendChild(tr);
+    });
+    $("ip-no-result").hidden = rows.length > 0;
+    return rows.length;
+  }
+  function showIpDetail(m){
+    $("ip-detail-title").textContent = m.ip + " — " + m.type;
+    $("ip-detail-sub").textContent = "Invented demo example — TEST-NET range, never a real IP.";
+    var dl = $("ip-detail-list"); dl.innerHTML = "";
+    [["IP address", m.ip],["Attack type", m.type],["Threat score", m.score + " / 100"],["Country (demo)", m.country],["First seen", m.first],["Last seen", m.last],["Times blocked", String(m.blocked)],["Status", m.status]].forEach(function(pair){
+      dl.appendChild(el("dt", null, pair[0])); dl.appendChild(el("dd", null, pair[1]));
+    });
+    $("ip-detail").hidden = false;
+    logDemo("Viewed demo malicious IP " + m.ip + " (" + m.type + ", score " + m.score + ").");
+  }
+  function now(){ var d = new Date(); function p(n){ return (n<10?"0":"")+n; } return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+  function logDemo(msg){
+    var ul = $("demo-log"); var li = el("li"); li.appendChild(el("time", null, now())); li.appendChild(el("span", null, msg));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 30) ul.removeChild(ul.lastChild);
+  }
+  /* Peak performance: only write to the DOM when a value actually changed. */
+  var lastStats = {};
+  function setText(id, value){ if (lastStats[id] !== value){ lastStats[id] = value; $(id).textContent = value; } }
+  function updateStats(){
+    setText("stat-blocked", String(blocked));
+    setText("stat-allowed", String(allowed));
+    setText("stat-ips", String(blockedIps.length));
+    setText("stat-rules", String(RULES.filter(function(r){ return r.on; }).length));
+    var rulesOn = RULES.filter(function(r){ return r.on; }).length;
+    var checked = 0; document.querySelectorAll("#checklist input:checked").forEach(function(){ checked++; });
+    var score = Math.max(10, Math.min(99, 40 + rulesOn * 6 + checked * 4 + Math.min(12, blocked)));
+    if (lastStats.score !== score){
+      lastStats.score = score;
+      $("score-num").textContent = score;
+      $("score-bar").style.width = score + "%";
+      var label = $("score-label");
+      label.textContent = score >= 80 ? "Good" : score >= 60 ? "Fair" : "At risk";
+      label.className = "pill " + (score >= 80 ? "low" : score >= 60 ? "med" : "high");
+    }
+  }
+  function renderBlocked(){
+    var tb = $("blocked-ips"); tb.innerHTML = "";
+    blockedIps.forEach(function(item, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, item.ip));
+      tr.appendChild(el("td", null, item.reason));
+      tr.appendChild(el("td", null, String(item.hits)));
+      var td = el("td"); var b = el("button", "btn ghost", "Unblock"); b.type = "button";
+      b.addEventListener("click", function(){ logDemo("Unblocked demo IP " + item.ip); blockedIps.splice(i, 1); renderBlocked(); updateStats(); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+    if (!blockedIps.length){ var tr = document.createElement("tr"); var td = el("td", null, "No demo IPs blocked."); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+  }
+  function renderRules(){
+    var tb = $("rules-body"); tb.innerHTML = "";
+    RULES.forEach(function(rule, i){
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", null, rule.name));
+      tr.appendChild(el("td", null, rule.action));
+      var td = el("td"); var b = el("button", "btn ghost", rule.on ? "On" : "Off"); b.type = "button";
+      b.setAttribute("aria-pressed", rule.on ? "true" : "false");
+      b.addEventListener("click", function(){ rule.on = !rule.on; logDemo("Firewall rule " + (rule.on ? "enabled" : "disabled") + ": " + rule.name); renderRules(); updateStats(); });
+      td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+  function renderChecklist(){
+    var ul = $("checklist"); ul.innerHTML = "";
+    var saved = []; try { saved = JSON.parse(localStorage.getItem("xgo_ai_security_bot_checks") || "[]"); } catch(e){ saved = []; }
+    CHECKS.forEach(function(text, i){
+      var li = el("li"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = saved.indexOf(i) !== -1;
+      cb.setAttribute("aria-label", text);
+      cb.addEventListener("change", function(){
+        var s = []; document.querySelectorAll("#checklist input:checked").forEach(function(c, j){ if (c.checked) s.push(j); });
+        try { localStorage.setItem("xgo_ai_security_bot_checks", JSON.stringify(s)); } catch(e){}
+        logDemo((cb.checked ? "Checklist done: " : "Checklist unchecked: ") + text);
+        updateCheckProgress(); updateStats();
+      });
+      li.appendChild(cb); li.appendChild(el("span", null, text)); ul.appendChild(li);
+    });
+    updateCheckProgress();
+  }
+  function updateCheckProgress(){
+    var boxes = document.querySelectorAll("#checklist input");
+    var done = 0; boxes.forEach(function(b){ if (b.checked) done++; });
+    $("check-count").textContent = done + " of " + CHECKS.length + " done";
+    $("check-progress").style.width = (CHECKS.length ? Math.round(done / CHECKS.length * 100) : 0) + "%";
+  }
+  function renderTip(){
+    var tip = TIPS[tipIdx % TIPS.length];
+    var box = $("ai-tip"); box.innerHTML = "";
+    box.appendChild(el("b", null, tip.t)); box.appendChild(document.createElement("br")); box.appendChild(el("span", null, tip.d));
+  }
+  function addIncident(text){
+    var t = now();
+    incidents.push({time: t, text: text});
+    var ul = $("incident-log"); var li = el("li"); li.appendChild(el("time", null, t)); li.appendChild(el("span", null, text));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 20) ul.removeChild(ul.lastChild);
+  }
+  /* ---------- Downloads (demo files, generated locally) ---------- */
+  function downloadFile(filename, content, type){
+    /* Kept on window so automated checks can verify the file contents without a real download. */
+    window.__xgoLastDownload = {filename: filename, content: content, type: type};
+    try {
+      if (typeof URL !== "undefined" && URL.createObjectURL){
+        var blob = new Blob([content], {type: type});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      }
+    } catch(e){}
+  }
+  function exportRules(){
+    var stamp = new Date().toISOString();
+    var out = [
+      "Xgo AI Security Bot — DEMO firewall rules export",
+      "Generated: " + stamp,
+      "DEMO DATA ONLY — do not use on a live system. These rules are examples for training only.",
+      "",
+      "Firewall rules:"
+    ];
+    RULES.forEach(function(r, i){ out.push((i + 1) + ". [" + (r.on ? "ON " : "OFF") + "] " + r.name + " — action: " + r.action); });
+    out.push("", "Blocked demo IPs (TEST-NET ranges only — 203.0.113.x, 198.51.100.x, 192.0.2.x):");
+    if (!blockedIps.length) out.push("  (none currently blocked in this demo session)");
+    blockedIps.forEach(function(b){ out.push("  " + b.ip + " — " + b.reason + " (" + b.hits + " hits)"); });
+    out.push("", "Notes:", "- Defensive demo only. This file blocks nothing real and was generated locally in your browser.", "- To protect a live site, use a real firewall and get a professional security review.");
+    downloadFile("xgo-demo-firewall-rules.txt", out.join("\n") + "\n", "text/plain");
+    $("export-note").textContent = "Exported xgo-demo-firewall-rules.txt at " + now() + " (demo).";
+    logDemo("Exported demo firewall rules.");
+  }
+  function incidentReportText(){
+    var stamp = new Date().toISOString();
+    var out = [
+      "Xgo AI Security Bot — DEMO incident report",
+      "Generated: " + stamp,
+      "DEMO DATA ONLY — all IPs, attacks and actions below are invented demo data for training.",
+      "",
+      "Session summary:",
+      "  Attacks blocked (demo): " + blocked,
+      "  Safe requests allowed (demo): " + allowed,
+      "  Demo IPs blocked: " + blockedIps.length,
+      "  Firewall rules active: " + RULES.filter(function(r){ return r.on; }).length + " of " + RULES.length,
+      "  Incidents recorded this session: " + incidents.length,
+      "",
+      "Incidents (most recent first):"
+    ];
+    if (!incidents.length) out.push("  (no incidents recorded yet this session)");
+    incidents.slice().reverse().forEach(function(i){ out.push("  [" + i.time + "] " + i.text); });
+    out.push("", "Demo IPs involved (TEST-NET ranges only — 203.0.113.x, 198.51.100.x, 192.0.2.x):");
+    MALICIOUS.forEach(function(m){ out.push("  " + m.ip + " — " + m.type + " — threat " + m.score + "/100 — " + m.status + " — blocked " + m.blocked + " times"); });
+    out.push("", "Attack types seen in this demo: " + ATTACKS.map(function(a){ return a.type; }).join(", "));
+    out.push("Actions taken: high-severity attacks blocked automatically when auto-block is on (demo only); otherwise monitored. Nothing here blocks real traffic.", "", "End of DEMO report.");
+    return out.join("\n") + "\n";
+  }
+  function csvEscape(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function incidentReportCsv(){
+    var stamp = new Date().toISOString();
+    var rows = [["generated_at", "report_type", "timestamp", "attack_type", "demo_ip", "action"]];
+    incidents.forEach(function(i){
+      rows.push([stamp, "DEMO", i.time, i.text, "", "recorded"]);
+    });
+    MALICIOUS.forEach(function(m){
+      rows.push([stamp, "DEMO", "", m.type, m.ip, m.status]);
+    });
+    return rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\n") + "\n";
+  }
+  function exportReport(kind){
+    if (kind === "csv"){
+      downloadFile("xgo-demo-incident-report.csv", incidentReportCsv(), "text/csv");
+      $("export-note").textContent = "Exported xgo-demo-incident-report.csv at " + now() + " (demo).";
+    } else {
+      downloadFile("xgo-demo-incident-report.txt", incidentReportText(), "text/plain");
+      $("export-note").textContent = "Exported xgo-demo-incident-report.txt at " + now() + " (demo).";
+    }
+    logDemo("Exported demo incident report (" + kind + ").");
+  }
+
+  /* ---------- Local log analysis (in-browser only, chunked) ---------- */
+  var LOG_PATTERNS = [
+    {name: "Failed login / authentication failure", re: /failed password|authentication failure|failed login|invalid user|bad password/i},
+    {name: "SQL injection pattern", re: /union\s+select|'\s*or\s*'?\s*1\s*=\s*1|select\s+.*\s+from\s+\w+|drop\s+table|exec\s*\(/i},
+    {name: "Cross-site scripting (XSS) pattern", re: /<script|onerror\s*=|javascript\s*:|document\.cookie/i},
+    {name: "Directory traversal", re: /\.\.\/|\.\.\\|%2e%2e/i},
+    {name: "Port scan / probing", re: /nmap|port scan|connection refused|probing/i},
+    {name: "Malware / suspicious download", re: /malware|trojan|ransomware|suspicious file/i},
+    {name: "Error / critical", re: /\berror\b|\bcritical\b|\bfailed\b/i}
+  ];
+  var SAMPLE_LOG = [
+    "2026-12-13 10:02:11 ERROR Failed password for root from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:02:14 ERROR Failed password for root from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:02:19 ERROR Failed password for admin from 203.0.113.45 port 22 ssh2",
+    "2026-12-13 10:03:02 WARN GET /login.php?user=' OR '1'='1 from 198.51.100.23",
+    "2026-12-13 10:03:40 ERROR GET /search?q=<script>alert(1)<\/script> from 192.0.2.88",
+    "2026-12-13 10:04:05 INFO User joel logged in successfully from 203.0.113.10",
+    "2026-12-13 10:04:31 WARN GET /files/../../etc/passwd from 198.51.100.140",
+    "2026-12-13 10:05:12 ERROR Connection refused - possible port scan from 192.0.2.17",
+    "2026-12-13 10:05:44 INFO GET /index.html 200 OK",
+    "2026-12-13 10:06:01 CRITICAL malware signature matched in upload from 203.0.113.91"
+  ].join("\n");
+  function renderLogSummary(total, counts, patternCounts, suspiciousLines, ipCounts){
+    var stats = $("log-mini-stats"); stats.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    [["Lines analysed", String(total)], ["Errors / critical", String(counts.errors)], ["Failed logins", String(counts.failedLogins)], ["Suspicious lines", String(counts.suspicious)]].forEach(function(pair){
+      var d = document.createElement("div"); d.className = "mini-stat";
+      d.appendChild(el("b", null, pair[1])); d.appendChild(el("span", null, pair[0])); frag.appendChild(d);
+    });
+    var topIp = null, topN = 0;
+    Object.keys(ipCounts).forEach(function(ip){ if (ipCounts[ip] > topN){ topN = ipCounts[ip]; topIp = ip; } });
+    if (topIp){
+      var d = document.createElement("div"); d.className = "mini-stat";
+      d.appendChild(el("b", null, topIp)); d.appendChild(el("span", null, "Most frequent demo IP (" + topN + " lines)")); frag.appendChild(d);
+    }
+    stats.appendChild(frag);
+    var tb = $("log-patterns"); tb.innerHTML = "";
+    var pFrag = document.createDocumentFragment(); var any = false;
+    LOG_PATTERNS.forEach(function(p, i){
+      if (patternCounts[i] > 0){
+        any = true;
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", null, p.name)); tr.appendChild(el("td", null, String(patternCounts[i])));
+        pFrag.appendChild(tr);
+      }
+    });
+    if (!any){
+      var tr = document.createElement("tr"); var td = el("td", null, "No suspicious patterns found in this log."); td.colSpan = 2; tr.appendChild(td); pFrag.appendChild(tr);
+    }
+    tb.appendChild(pFrag);
+    var ul = $("log-suspicious"); ul.innerHTML = "";
+    var lFrag = document.createDocumentFragment();
+    if (!suspiciousLines.length){
+      var li = document.createElement("li"); li.textContent = "No suspicious lines found."; lFrag.appendChild(li);
+    } else {
+      suspiciousLines.forEach(function(line){ var li = document.createElement("li"); li.textContent = line; lFrag.appendChild(li); });
+    }
+    ul.appendChild(lFrag);
+    $("log-summary").hidden = false;
+    $("log-progress-wrap").hidden = true;
+    $("log-status").textContent = "Done — " + total + " lines analysed locally. Nothing was uploaded or sent anywhere.";
+    logDemo("Log analysed locally: " + total + " lines, " + counts.suspicious + " suspicious, " + counts.failedLogins + " failed logins.");
+  }
+  function analyseLog(text){
+    var lines = text.split(/\r\n|\r|\n/);
+    var total = lines.length, idx = 0;
+    var counts = {errors: 0, failedLogins: 0, suspicious: 0};
+    var patternCounts = LOG_PATTERNS.map(function(){ return 0; });
+    var suspiciousLines = [];
+    var ipCounts = {};
+    var CHUNK = 2000; /* parse in chunks so a big log never freezes the page */
+    $("log-summary").hidden = true;
+    $("log-progress-wrap").hidden = false;
+    $("log-progress").style.width = "0%";
+    $("log-status").textContent = "Parsing 0 of " + total + " lines…";
+    function step(){
+      var end = Math.min(total, idx + CHUNK);
+      for (; idx < end; idx++){
+        var line = lines[idx];
+        if (!line.trim()) continue;
+        var hit = false;
+        LOG_PATTERNS.forEach(function(p, i){
+          if (p.re.test(line)){ patternCounts[i]++; hit = true; if (i === 0) counts.failedLogins++; if (i === 6) counts.errors++; }
+        });
+        if (hit){ counts.suspicious++; if (suspiciousLines.length < 10) suspiciousLines.push(line); }
+        var m = line.match(/\b(?:203\.0\.113|198\.51\.100|192\.0\.2)\.\d{1,3}\b/g);
+        if (m) m.forEach(function(ip){ ipCounts[ip] = (ipCounts[ip] || 0) + 1; });
+      }
+      $("log-progress").style.width = (total ? Math.round(idx / total * 100) : 100) + "%";
+      $("log-status").textContent = "Parsing " + idx + " of " + total + " lines…";
+      if (idx < total){ setTimeout(step, 0); }
+      else { renderLogSummary(total, counts, patternCounts, suspiciousLines, ipCounts); }
+    }
+    step();
+  }
+
+  function simulateAttack(){
+    if (paused) return;
+    var a = ATTACKS[Math.floor(Math.random() * ATTACKS.length)];
+    recentSev.push(a.cls); if (recentSev.length > 10) recentSev.shift(); updateThreatLevel();
+    allowed += 3 + Math.floor(Math.random() * 6); /* simulated safe traffic arriving alongside each attack, demo only */
+    var ip = DEMO_IPS[Math.floor(Math.random() * DEMO_IPS.length)];
+    var auto = $("autoblock").checked;
+    var action = auto ? "Blocked" : "Monitored";
+    if (auto) { blocked++; } else { allowed++; }
+    feedCount++;
+    var ul = $("attack-feed"); var li = el("li");
+    li.appendChild(el("time", null, now()));
+    var body = el("div"); body.appendChild(el("span", "pill " + a.cls, a.sev.toUpperCase() + " · " + a.type));
+    body.appendChild(document.createElement("br"));
+    body.appendChild(el("span", "src", "From demo IP " + ip + " — " + action));
+    li.appendChild(body);
+    li.appendChild(el("span", "pill " + (auto ? "blocked" : "monitored"), action));
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 20) ul.removeChild(ul.lastChild);
+    if (auto && a.cls === "high") addIncident(a.type + " from demo IP " + ip + " — blocked.");
+    updateStats();
+  }
+  var recentSev = []; /* severity classes of last 10 simulated attacks, for the live threat level */
+  function updateThreatLevel(){
+    var high = recentSev.filter(function(c){ return c === "high"; }).length;
+    var med = recentSev.filter(function(c){ return c === "med"; }).length;
+    var level = "LOW", cls = "low";
+    if (high >= 5){ level = "CRITICAL"; cls = "critical"; }
+    else if (high >= 3){ level = "HIGH"; cls = "high"; }
+    else if (high >= 2 || med >= 5){ level = "ELEVATED"; cls = "elevated"; }
+    else if (high >= 1 || med >= 2){ level = "GUARDED"; cls = "guarded"; }
+    var t = $("threat-level");
+    if (t && (t.textContent !== "THREAT: " + level)){ t.textContent = "THREAT: " + level; t.className = "threat " + cls; }
+  }
+  function tickClock(){ var c = $("live-clock"); if (c) c.textContent = now(); }
+  function startFeed(){ if (timer) return; timer = setInterval(simulateAttack, 1000); } /* real-time: 1-second ticks, simulated demo data only */
+  function startClock(){ tickClock(); setInterval(tickClock, 1000); }
+  function stopFeed(){ if (timer){ clearInterval(timer); timer = null; } }
+  $("pause-feed").addEventListener("click", function(){
+    paused = !paused;
+    this.textContent = paused ? "Resume feed" : "Pause feed";
+    $("bot-status").innerHTML = paused ? "Bot paused — feed paused (demo)" : '<span class="status-dot"></span> Bot active — defending (demo)';
+    var badge = $("live-badge"); if (badge){ badge.classList.toggle("paused", paused); badge.innerHTML = paused ? '<span class="dot"></span> PAUSED' : '<span class="dot"></span> LIVE'; }
+    logDemo(paused ? "Attack feed paused." : "Attack feed resumed.");
+  });
+  $("clear-feed").addEventListener("click", function(){ $("attack-feed").innerHTML = ""; logDemo("Attack feed cleared."); });
+  $("clear-log").addEventListener("click", function(){ $("demo-log").innerHTML = ""; logDemo("Demo log cleared."); });
+  $("next-tip").addEventListener("click", function(){ tipIdx++; renderTip(); logDemo("AI suggestion shown: " + TIPS[tipIdx % TIPS.length].t); });
+  $("autoblock").addEventListener("change", function(){ logDemo("Auto-block " + (this.checked ? "turned on (demo)." : "turned off — attacks monitored only (demo).")); });
+  $("ip-search").addEventListener("input", function(){ renderMalicious(this.value); });
+  $("ip-search-clear").addEventListener("click", function(){ $("ip-search").value = ""; renderMalicious(""); $("ip-detail").hidden = true; logDemo("Malicious IP search cleared."); });
+  $("ip-detail-close").addEventListener("click", function(){ $("ip-detail").hidden = true; });
+  $("export-rules").addEventListener("click", exportRules);
+  $("export-report-txt").addEventListener("click", function(){ exportReport("txt"); });
+  $("export-report-csv").addEventListener("click", function(){ exportReport("csv"); });
+  $("analyze-log").addEventListener("click", function(){
+    var text = $("log-input").value;
+    if (!text.trim()){ $("log-status").textContent = "Paste some log lines first, or load the sample log."; return; }
+    analyseLog(text);
+  });
+  $("log-file-btn").addEventListener("click", function(){ $("log-file").click(); });
+  $("log-file").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    $("log-status").textContent = "Reading " + f.name + " locally…";
+    var reader = new FileReader();
+    reader.onload = function(){ analyseLog(String(reader.result || "")); };
+    reader.onerror = function(){ $("log-status").textContent = "Could not read that file in this browser."; };
+    reader.readAsText(f);
+  });
+  $("log-sample").addEventListener("click", function(){ $("log-input").value = SAMPLE_LOG; analyseLog(SAMPLE_LOG); });
+  $("log-clear").addEventListener("click", function(){
+    $("log-input").value = ""; $("log-summary").hidden = true; $("log-progress-wrap").hidden = true;
+    $("log-status").textContent = "No log analysed yet."; logDemo("Log analysis cleared.");
+  });
+  renderMalicious("");
+  renderBlocked(); renderRules(); renderChecklist(); renderTip(); updateStats();
+  logDemo("AI Security Bot started — demo mode, no live network.");
+  logDemo("Auto-block is on (demo).");
+  addIncident("Bot started — watching your demo site.");
+  simulateAttack(); simulateAttack();
+  allowed = 12; updateStats();
+  startClock();
+  /* Matrix code rain — lightweight canvas, paused on demand / reduced motion, decorative only */
+  var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = true, rainTimer = null;
+  function sizeRain(){ if (rain){ rain.width = window.innerWidth; rain.height = window.innerHeight; } }
+  function drawRain(){
+    if (!rctx || !rainOn) return;
+    rctx.fillStyle = "rgba(0,0,0,0.12)"; rctx.fillRect(0, 0, rain.width, rain.height);
+    rctx.fillStyle = "#00ff41"; rctx.font = "15px monospace";
+    var cols = Math.floor(rain.width / 16) || 1;
+    for (var i = 0; i < cols; i++){
+      var ch = String.fromCharCode(0x30A0 + Math.floor(Math.random() * 96));
+      rctx.fillText(ch, i * 16, (rainDrops[i] = (rainDrops[i] || 0) + 16) > rain.height && Math.random() > 0.975 ? (rainDrops[i] = 0) : rainDrops[i]);
+    }
+  }
+  var rainDrops = [];
+  if (rain && rctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    sizeRain(); window.addEventListener("resize", sizeRain);
+    rctx.fillStyle = "#000"; rctx.fillRect(0, 0, rain.width, rain.height);
+    rainTimer = setInterval(drawRain, 80);
+  }
+  var rainBtn = $("rain-toggle");
+  if (rainBtn) rainBtn.addEventListener("click", function(){
+    rainOn = !rainOn;
+    if (rainOn){ rainTimer = setInterval(drawRain, 80); this.textContent = "Pause code rain"; }
+    else { if (rainTimer) clearInterval(rainTimer); rainTimer = null; this.textContent = "Resume code rain"; }
+    logDemo(rainOn ? "Matrix code rain resumed." : "Matrix code rain paused.");
+  });
+  document.querySelectorAll(".bottom-nav button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var target = document.getElementById(b.getAttribute("data-goto"));
+      if (target && target.scrollIntoView) target.scrollIntoView({behavior: "smooth", block: "start"});
+    });
+  });
+  startFeed();
+})();
+</script>
+</body>
+</html>
