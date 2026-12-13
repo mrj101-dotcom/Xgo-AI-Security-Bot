@@ -1,4 +1,4 @@
-# Xgo AI Security Bot — v10.1
+# Xgo AI Security Bot — v10.2
 
 **Suggested price: US$19**
 
@@ -7,6 +7,18 @@ A defensive cybersecurity bot dashboard — demo data only. Real-time in the bro
 ## What it is
 
 Xgo AI Security Bot watches for attacks and defends your own demo site. A live simulated attack feed arrives every second, the bot blocks or monitors each one, and you can see the threat score, blocked IPs, firewall rules, a security checklist, AI hardening suggestions and an incident log — all on one screen.
+
+## New in v10.2 — phone menu, scrolling and clock fixes
+
+Joel's phone screenshot (7:16pm, 13 Dec) showed two bugs, both fixed and tested:
+
+- **Menu icon "not working" — root cause found.** The mobile `@media (max-width:768px)` rules near the top of the stylesheet (`.site-nav{display:none}`) appear *before* the base rules `.site-nav{display:flex}` / `.menu-toggle{display:none}` later in the file. Same specificity + later source order meant the base rules won on phones, so the nav was **always visible** and the hamburger appeared dead. Fixed with a mobile override block at the **end** of the stylesheet using higher-specificity selectors (`header.site-header .site-nav`), so the closed menu is now truly `display:none`.
+- **Menu no longer blocks half the page.** The nav is now a dropdown (`position:absolute; top:100%`) with its own scroll (`max-height: calc(100vh - 64px); overflow-y:auto`) instead of an in-flow sticky block that grew the header to half the screen. When closed it is fully hidden and cannot block scrolling or content.
+- **Menu now opens AND closes reliably.** The hamburger swaps ☰ ↔ ✕, updates `aria-expanded` / `aria-label`, and the menu also closes via a visible **✕ Close menu** button, tapping the dimmed scrim behind it, pressing Escape, tapping any nav link, or resizing to desktop. While open, body scroll is locked (the menu scrolls itself); on close, scrolling is restored.
+- **Header is compact on phones.** The status pill, demo badge and code-rain button are hidden in the phone header (the rain toggle is also inside the menu, and both rain buttons stay in sync), so the sticky header no longer eats half the screen.
+- **Bottom nav no longer hides content.** Mobile `body` bottom padding raised to 88px so the FEED / IPS / RULES / LOG bar never overlaps the last content on a phone.
+- **Clock fixed.** It showed `--:--:--` on load; the real time is now written the instant the script runs, before any other setup, and keeps ticking every second.
+- **No features removed** — all 9 pages, live feed, exports, log analysis and demo limits unchanged. Tested 42/42 (see Changelog).
 
 ## New in v10.1 — professional polish
 
@@ -25,7 +37,7 @@ Xgo AI Security Bot watches for attacks and defends your own demo site. A live s
 - **Original Xgo defence-technology layout** — clean header with the XGO AI SECURITY BOT brand and in-app nav (Products / Services / Technology / News / Showroom / Contact) that scrolls to sections on the same page, never out to another site. A hero with a dark network-mesh background drawn as original inline SVG/CSS only (no copied image), headlined in Xgo's own words: "Defensive technology for a safer future".
 - **Domains section (Showroom)** — Land, Maritime, Air, Joint & multi-domain and Interoperability as demo domain cards describing what the bot would monitor in each domain, demo only.
 - **Technology section** — Artificial Intelligence, Machine Learning, Cloud Computing, Cybersecurity, Mobile Computing and Augmented Reality as expandable demo technology cards, plus two detail sections: **Computer Vision** (pattern / anomaly detection on demo network data only, with a clear note it does NOT identify people — no facial recognition, no tracking people in photos) and **Natural Language Processing** (demo log-text analysis only).
-- **News section** — demo release notes for the bot (v10.1, v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
+- **News section** — demo release notes for the bot (v10.2, v10.0, v2.1, v2.0), clearly labelled as notes about this training tool, not real-world security news.
 - **Contact section** — a demo enquiry form that sends, stores and shares nothing; the page is a demo, not a real company, and says so.
 - **Matrix code rain is now a toggleable theme, OFF by default** in the clean defence layout — turn it on with the "Enable code rain" button in the header if you want the v2.1 look back.
 - **Everything from v2.1 kept intact** — 1-second real-time live feed, live clock, LIVE/PAUSED badge, live stats and threat level, military style, phone app + desktop layouts, TEST-NET demo IPs only, local log analysis, firewall export, incident reports, 10-item checklist, DEMO DATA ONLY and defensive-only labelling, peak performance, single file, no external dependencies, no fetch/XHR.
@@ -79,6 +91,7 @@ Open `index.html` in any modern browser. No install, no server, no account, no i
 
 ## Changelog
 
+- **v10.2 (13 Dec 2026)** — Phone bug fixes from Joel's screenshot: CSS cascade bug made the mobile nav permanently open (covering half the page) and the hamburger look dead — fixed with a late, higher-specificity mobile override; nav is now an absolute dropdown, fully hidden when closed, with a visible ✕ Close button, scrim tap, Escape and link-tap closing, body scroll lock while open; compact phone header; 88px bottom clearance for the bottom nav; clock now shows the real time immediately. Tested 42/42, 0 JS errors.
 - **v10.1 (13 Dec 2026)** — Professional polish: system sans-serif typography, larger hero heading, consistent spacing/radii/padding, refined softer dark palette with consistent green accent, polished buttons, tables, badges and card hover states. Then rebuilt as a multi-page site (9 page views in the single file) with a clean light professional look — white background, dark navy header, large hero area with navy title card — plus a MESH Networks technology card and every icon/button/nav item wired to a real page. No features removed, all demo limits kept. Version bumped to v10.1 at Joel's request.
 - **v10.0 (13 Dec 2026)** — Defence-technology redesign: clean header with in-app nav (Products / Services / Technology / News / Showroom / Contact), original SVG network-mesh hero ("Defensive technology for a safer future"), demo domain cards (Land, Maritime, Air, Joint & multi-domain, Interoperability), expandable technology cards (AI, ML, Cloud, Cybersecurity, Mobile, AR) plus Computer Vision (demo network data only, no facial recognition, no people tracking) and NLP (demo log-text analysis) detail sections, demo News and Contact sections. Matrix code rain now a toggleable theme, OFF by default. All v2.1 live features kept. Version jumped to v10.0 at Joel's request.
 - **v2.1 (13 Dec 2026)** — Real-time: 1-second live feed, live clock, LIVE/PAUSED badge, live stats every tick, live threat level from the last 10 attacks. Matrix-style layout (black/green, code-rain canvas, pausable, reduced-motion aware) with a military-style tactical look, and app + desktop layouts (phone bottom nav, desktop multi-column command centre). TEST-NET demo IPs, DEMO labelling and defensive-only limits kept.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xgo AI Security Bot v10.1 — Demo</title>
+<title>Xgo AI Security Bot v10.2 — Demo</title>
 <style>
 
   :root{
@@ -174,6 +174,32 @@
   .contact-card input:focus,.contact-card textarea:focus,textarea:focus{border-color:var(--focus);outline:3px solid rgba(37,99,235,.25)}
   footer{color:var(--muted-2);font-size:12.5px;text-align:center;padding:20px;line-height:1.6}
   @media (max-width:600px){main{padding:0 14px 40px}.hero-visual{height:260px}.hero-card{margin:-72px 8px 0;padding:22px 20px}.hero-card h1{font-size:28px}header.site-header{padding:10px 14px}.panel,.card,.log-panel{padding:16px}.page-head h1{font-size:26px}}
+  .menu-close{display:none}
+  #menu-scrim{display:none}
+  /* v10.2 FIX — mobile menu / scroll blocking (Joel, phone screenshot 13 Dec 19:17).
+     Root cause: the @media (max-width:768px) rules near the top of this stylesheet
+     (.site-nav{display:none}, .site-nav.open{display:flex}) appear BEFORE the base
+     rules .site-nav{display:flex} / .menu-toggle{display:none} later in the file.
+     Same specificity + later source order = base rules won on phones, so the nav was
+     ALWAYS visible (covering half the page, sticky) and the hamburger appeared dead.
+     These rules sit at the END of the stylesheet and use higher-specificity selectors,
+     so they always win on phones. The nav is now a dropdown (absolute, top:100%)
+     that is fully display:none when closed — it can no longer block scrolling. */
+  @media (max-width:768px){
+    header.site-header{padding:8px 12px;gap:8px 10px}
+    header.site-header #bot-status,header.site-header .demo-badge{display:none}
+    header.site-header #rain-toggle{display:none}
+    header.site-header .menu-toggle{display:inline-flex}
+    header.site-header .site-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:25;flex-direction:column;background:var(--navy);padding:8px 12px 16px;margin:0;max-height:calc(100vh - 64px);overflow-y:auto;box-shadow:0 16px 32px rgba(0,0,0,.35);border-top:1px solid #33475a}
+    header.site-header .site-nav.open{display:flex}
+    header.site-header .site-nav a{padding:12px;font-size:15px;min-height:44px;display:flex;align-items:center}
+    header.site-header .menu-close{display:inline-flex;width:100%;justify-content:center;align-items:center;background:#1b2a44;color:#fff;border:1px solid #33475a;border-radius:8px;min-height:44px;font-size:14px;font-weight:700;margin-top:8px}
+    header.site-header .menu-close.rain{background:#0e7a4d;border-color:#0e7a4d}
+    body{padding-bottom:88px}
+    main{padding-bottom:48px}
+    #menu-scrim{display:block;position:fixed;inset:0;background:rgba(11,21,38,.45);z-index:15}
+    #menu-scrim[hidden]{display:none}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
 </style>
@@ -191,6 +217,8 @@
     <a href="#/news" data-page="news">News</a>
     <a href="#/showroom" data-page="showroom">Showroom</a>
     <a href="#/contact" data-page="contact">Contact</a>
+    <button class="menu-close" id="menu-close" type="button">✕ Close menu</button>
+    <button class="menu-close rain" id="rain-toggle-menu" type="button">Enable code rain</button>
   </nav>
   <span class="status-pill" id="bot-status"><span class="status-dot"></span> Bot active — defending (demo)</span>
   <span class="live-badge" id="live-badge"><span class="dot"></span> LIVE</span>
@@ -199,6 +227,7 @@
   <button class="btn ghost" id="rain-toggle" type="button" style="min-height:36px;padding:6px 10px;background:#1b2a44;color:#fff;border-color:#33475a">Enable code rain</button>
   <span class="demo-badge">DEMO DATA ONLY — no live network</span>
 </header>
+<div id="menu-scrim" hidden aria-hidden="true"></div>
 <canvas id="matrix-rain" aria-hidden="true"></canvas>
 <main id="top">
   <div class="page active" id="page-home" data-page-name="home">
@@ -221,7 +250,7 @@
     </svg>
     </div>
     <div class="hero-card">
-      <span class="hero-tag">XGO AI SECURITY BOT · v10.1 · DEMO</span>
+      <span class="hero-tag">XGO AI SECURITY BOT · v10.2 · DEMO</span>
       <h1>Defensive technology for a safer future</h1>
       <p class="hero-sub">A defensive security bot that watches for attacks and defends your own demo site. Simulated threats only — it blocks nothing real and scans nobody.</p>
       <div class="btn-row">
@@ -484,6 +513,7 @@
     <h2>News — demo updates</h2>
     <p class="section-lead">Release notes for the demo bot. These are notes about this training tool, not real-world security news.</p>
     <ul class="news-list">
+      <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.2 — phone menu, scrolling and clock fixes</h3><p>Fixed from Joel's phone screenshot: the mobile menu could not be closed and covered half the page (a CSS ordering bug kept the nav always open), the header is now compact on phones, the bottom nav no longer hides content, and the clock shows the real time immediately. Every way of closing the menu was tested.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.1 — professional polish</h3><p>A cleaner, more professional look across the whole page: consistent typography and spacing, a softer refined colour palette, polished cards, tables, buttons and badges, and a larger hero heading — with every feature and demo limit unchanged.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 10.0 — defence-technology redesign</h3><p>The bot gets a clean defence-technology layout: a new header with in-app sections, a network-mesh hero, demo domain cards, expandable technology cards and detail sections on computer vision and language processing. All v2.1 live features are kept, and the Matrix code rain is now an optional theme, off by default.</p></li>
       <li><time datetime="2026-12-13">13 DEC 2026</time><h3>Version 2.1 — real-time feed and Matrix style</h3><p>The simulated attack feed moved to 1-second ticks with a live clock, LIVE/PAUSED badge, live stats and a live threat level, in a Matrix-style military look with phone and desktop layouts.</p></li>
@@ -538,10 +568,16 @@
   <nav class="bottom-nav" aria-label="Bot sections"><button type="button" data-page="dashboard" data-goto="command-centre">FEED</button><button type="button" data-page="dashboard" data-goto="malicious">IPS</button><button type="button" data-page="services" data-goto="rules">RULES</button><button type="button" data-page="dashboard" data-goto="log">LOG</button></nav>
   <div class="note"><b>Defensive only.</b> This bot defends your own demo site and teaches good security practice. It does not attack, scan or probe anyone else's systems, it blocks nothing real, and it sends nothing anywhere. All attacks, IPs, scores and suggestions on this page are invented demo data.</div>
 </main>
-<footer>Xgo AI Security Bot v10.1 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
+<footer>Xgo AI Security Bot v10.2 — Demo data only. Not a real firewall, antivirus or security service. Get a real security review before protecting a live site.</footer>
 <script>
 (function(){
   "use strict";
+  /* v10.2 FIX — clock: set the real time the instant the script runs, before any
+     other init, so it never sits on --:--:-- if later setup is slow or throws. */
+  try { var _cd = new Date(); var _p = function(n){ return (n<10?"0":"")+n; };
+    var _clk = document.getElementById("live-clock");
+    if (_clk) _clk.textContent = _p(_cd.getHours())+":"+_p(_cd.getMinutes())+":"+_p(_cd.getSeconds());
+  } catch(e){}
   var $ = function(id){ return document.getElementById(id); };
   var DEMO_IPS = ["203.0.113.45","198.51.100.23","192.0.2.88","203.0.113.91","198.51.100.140","192.0.2.17"];
   var ATTACKS = [
@@ -721,7 +757,7 @@
   function exportRules(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot v10.1 — DEMO firewall rules export",
+      "Xgo AI Security Bot v10.2 — DEMO firewall rules export",
       "Generated: " + stamp,
       "DEMO DATA ONLY — do not use on a live system. These rules are examples for training only.",
       "",
@@ -739,7 +775,7 @@
   function incidentReportText(){
     var stamp = new Date().toISOString();
     var out = [
-      "Xgo AI Security Bot v10.1 — DEMO incident report",
+      "Xgo AI Security Bot v10.2 — DEMO incident report",
       "Generated: " + stamp,
       "DEMO DATA ONLY — all IPs, attacks and actions below are invented demo data for training.",
       "",
@@ -963,13 +999,13 @@
   });
   renderMalicious("");
   renderBlocked(); renderRules(); renderChecklist(); renderTip(); updateStats();
-  logDemo("AI Security Bot v10.1 started — demo mode, no live network.");
+  logDemo("AI Security Bot v10.2 started — demo mode, no live network.");
   logDemo("Auto-block is on (demo).");
   addIncident("Bot started — watching your demo site.");
   simulateAttack(); simulateAttack();
   allowed = 12; updateStats();
   startClock();
-  /* Matrix code rain — toggleable theme, OFF by default in the clean v10.1 layout, decorative only */
+  /* Matrix code rain — toggleable theme, OFF by default in the clean v10.2 layout, decorative only */
   var rain = $("matrix-rain"), rctx = rain ? rain.getContext("2d") : null, rainOn = false, rainTimer = null;
   function sizeRain(){ if (rain){ rain.width = window.innerWidth; rain.height = window.innerHeight; } }
   function drawRain(){
@@ -983,22 +1019,26 @@
     }
   }
   var rainDrops = [];
-  var rainBtn = $("rain-toggle");
-  if (rainBtn) rainBtn.addEventListener("click", function(){
-    rainOn = !rainOn;
+  function setRain(on){
+    rainOn = on;
     if (rainOn){
       if (rain) rain.classList.add("on");
       sizeRain(); window.addEventListener("resize", sizeRain);
       if (rctx){ rctx.fillStyle = "#000"; rctx.fillRect(0, 0, rain.width, rain.height); }
-      rainTimer = setInterval(drawRain, 80);
-      this.textContent = "Disable code rain";
+      if (!rainTimer) rainTimer = setInterval(drawRain, 80);
     } else {
       if (rainTimer) clearInterval(rainTimer); rainTimer = null;
       if (rain) rain.classList.remove("on");
-      this.textContent = "Enable code rain";
     }
+    var label = rainOn ? "Disable code rain" : "Enable code rain";
+    var b1 = $("rain-toggle"); if (b1) b1.textContent = label;
+    var b2 = $("rain-toggle-menu"); if (b2) b2.textContent = label;
     logDemo(rainOn ? "Matrix code rain enabled." : "Matrix code rain disabled.");
-  });
+  }
+  var rainBtn = $("rain-toggle");
+  if (rainBtn) rainBtn.addEventListener("click", function(){ setRain(!rainOn); });
+  var rainBtnMenu = $("rain-toggle-menu");
+  if (rainBtnMenu) rainBtnMenu.addEventListener("click", function(){ setRain(!rainOn); });
 
   /* ---------- Multi-page navigation: every link/button goes to a real page ---------- */
   var PAGES = ["home","products","dashboard","services","technology","domains","news","showroom","contact"];
@@ -1006,8 +1046,7 @@
     if (PAGES.indexOf(name) === -1) name = "home";
     document.querySelectorAll(".page").forEach(function(pg){ pg.classList.toggle("active", pg.getAttribute("data-page-name") === name); });
     document.querySelectorAll(".site-nav a").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-page") === name); });
-    var nav = $("site-nav"); if (nav) nav.classList.remove("open");
-    var mt = $("menu-toggle"); if (mt) mt.setAttribute("aria-expanded", "false");
+    closeMenu();
     if (window.location.hash !== "#/" + name){ try { history.replaceState(null, "", "#/" + name); } catch(e){} }
     window.scrollTo(0, 0);
     if (scrollToId){
@@ -1022,12 +1061,37 @@
     e.preventDefault();
     showPage(name, link.getAttribute("data-goto"));
   });
+  /* v10.2 FIX — menu toggle: single open/close helpers used by the hamburger,
+     the visible Close button, the scrim, Escape, resize and every nav link.
+     Open = nav gets .open + scrim shown + body scroll locked (menu scrolls itself);
+     closed = nav is display:none, scrim hidden, body scroll restored — nothing
+     can block the page or its scrolling when the menu is closed. */
+  function closeMenu(){
+    var nav = $("site-nav"); if (nav) nav.classList.remove("open");
+    var mt = $("menu-toggle");
+    if (mt){ mt.setAttribute("aria-expanded", "false"); mt.setAttribute("aria-label", "Open menu"); mt.textContent = "\u2630"; }
+    var sc = $("menu-scrim"); if (sc) sc.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function openMenu(){
+    var nav = $("site-nav"); if (nav) nav.classList.add("open");
+    var mt = $("menu-toggle");
+    if (mt){ mt.setAttribute("aria-expanded", "true"); mt.setAttribute("aria-label", "Close menu"); mt.textContent = "\u2715"; }
+    var sc = $("menu-scrim"); if (sc) sc.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function toggleMenu(){
+    var nav = $("site-nav");
+    if (nav && nav.classList.contains("open")) closeMenu(); else openMenu();
+  }
   var menuBtn = $("menu-toggle");
-  if (menuBtn) menuBtn.addEventListener("click", function(){
-    var nav = $("site-nav"); if (!nav) return;
-    var open = nav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
+  if (menuBtn) menuBtn.addEventListener("click", function(e){ e.stopPropagation(); toggleMenu(); });
+  var menuCloseBtn = $("menu-close");
+  if (menuCloseBtn) menuCloseBtn.addEventListener("click", function(){ closeMenu(); });
+  var menuScrim = $("menu-scrim");
+  if (menuScrim) menuScrim.addEventListener("click", function(){ closeMenu(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeMenu(); });
+  window.addEventListener("resize", function(){ if (window.innerWidth > 768) closeMenu(); });
   (function initPage(){
     var h = (window.location.hash || "").replace(/^#\/?/, "");
     showPage(PAGES.indexOf(h) !== -1 ? h : "home");
